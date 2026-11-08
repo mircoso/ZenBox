@@ -79,8 +79,19 @@ const Zen = (() => {
     [0, 2, 4, 7].forEach((step, k) => tone(note(base + step), { dur, vol, attack: 0.02, delay: k * spread }));
   }
 
+  // Bridge to the Flutter shell (app/ in the stores): a JavaScriptChannel named ZenNative.
+  // In a normal browser it doesn't exist and everything falls back to web APIs.
+  function native(type, data = {}) {
+    const ch = window.ZenNative;
+    if (!ch || typeof ch.postMessage !== 'function') return false;
+    try { ch.postMessage(JSON.stringify({ type, ...data })); return true; } catch { return false; }
+  }
+
   function vibrate(pattern) {
-    if (settings.haptics && navigator.vibrate) { try { navigator.vibrate(pattern); } catch { /* unsupported */ } }
+    if (!settings.haptics || !pattern) return;
+    // Android WebView and iOS have no navigator.vibrate: the app turns this into native haptics.
+    if (native('vibrate', { pattern: Array.isArray(pattern) ? pattern : [pattern] })) return;
+    if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch { /* unsupported */ } }
   }
 
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -92,8 +103,10 @@ const Zen = (() => {
   }
 
   const modes = [];
+  const reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   return {
-    store, settings, audio, tone, noise, loopNoise, note, chord, vibrate,
+    // inset: canvas area covered by the top bar / action buttons, updated by main.js on resize.
+    store, settings, reducedMotion, inset: { top: 70, bottom: 70 }, native, audio, tone, noise, loopNoise, note, chord, vibrate,
     rand, randInt, clamp, shuffle, modes,
     register(m) { modes.push(m); },
     hud() { /* replaced by main.js */ }

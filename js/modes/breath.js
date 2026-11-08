@@ -72,8 +72,9 @@
     },
     down(x, y, id) { pressing.add(id); },
     up(x, y, id) { pressing.delete(id); },
-    stop() {
-      pressing.clear();
+    stop() { pressing.clear(); },
+    // Called by main.js when leaving the mode and when the tab is hidden or closed.
+    save() {
       Zen.store.set('breath.flowers', flowers.map(f => ({ x: f.x / W, y: f.y / H, h: f.h, petals: f.petals, size: f.size, rot: f.rot })));
     },
     update(dt) {

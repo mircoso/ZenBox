@@ -1,7 +1,7 @@
 'use strict';
 // Colour sorting: pour liquids between tubes until each tube holds one colour.
 (() => {
-  const TOP = 70, BOTTOM = 70, CAP = 4;
+  const CAP = 4;
   const PAL = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff', '#ff9f1c', '#2ec4b6', '#f78fb3'];
   let W = 0, H = 0, tubes = [], initial = [], history = [], sel = -1, level = 1, rects = [];
   let winTimer = 0, confetti = [], shake = { i: -1, t: 0 };
@@ -9,16 +9,55 @@
   const clone = (t) => t.map(x => x.slice());
   const solved = () => tubes.every(t => t.length === 0 || (t.length === CAP && t.every(c => c === t[0])));
 
+  // Depth-first search over pour moves: true if the puzzle can be solved.
+  // Returns null when the search budget runs out (undecided).
+  function solvable(start, budget = 40000) {
+    const seen = new Set();
+    const isDone = (ts) => ts.every(t => t.length === 0 || (t.length === CAP && t.every(c => c === t[0])));
+    const key = (ts) => ts.map(t => t.join('')).sort().join('|');
+    const stack = [start];
+    while (stack.length) {
+      const ts = stack.pop();
+      if (isDone(ts)) return true;
+      const k = key(ts);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      if (seen.size > budget) return null;
+      for (let a = 0; a < ts.length; a++) {
+        const A = ts[a];
+        if (!A.length || (A.length === CAP && A.every(c => c === A[0]))) continue;
+        const top = A[A.length - 1];
+        let run = 1;
+        while (run < A.length && A[A.length - 1 - run] === top) run++;
+        let triedEmpty = false;
+        for (let b = 0; b < ts.length; b++) {
+          const B = ts[b];
+          if (a === b || B.length >= CAP) continue;
+          if (B.length && B[B.length - 1] !== top) continue;
+          if (!B.length) {
+            if (run === A.length || triedEmpty) continue; // pointless, or same as another empty tube
+            triedEmpty = true;
+          }
+          const n = Math.min(run, CAP - B.length);
+          const next = ts.map(t => t.slice());
+          for (let i = 0; i < n; i++) next[b].push(next[a].pop());
+          stack.push(next);
+        }
+      }
+    }
+    return false;
+  }
+
   function newPuzzle() {
     const n = Math.min(3 + level - 1, PAL.length);
-    let tries = 0;
-    do {
+    for (let tries = 0; tries < 50; tries++) {
       const balls = Zen.shuffle([].concat(...Array.from({ length: n }, (_, c) => Array(CAP).fill(c))));
       tubes = [];
       for (let i = 0; i < n; i++) tubes.push(balls.slice(i * CAP, i * CAP + CAP));
       tubes.push([], []);
-      tries++;
-    } while (tries < 50 && tubes.some(t => t.length === CAP && t.every(c => c === t[0])));
+      if (tubes.some(t => t.length === CAP && t.every(c => c === t[0]))) continue;
+      if (solvable(tubes) !== false) break; // undecided puzzles are almost always solvable
+    }
     initial = clone(tubes);
     history = []; sel = -1; winTimer = 0;
     layout();
@@ -27,13 +66,21 @@
 
   function layout() {
     const count = tubes.length;
-    const perRow = W < 520 ? Math.min(count, 5) : Math.min(count, 10);
-    const rows = Math.ceil(count / perRow);
-    const tw = Zen.clamp(W / (perRow * 1.7), 34, 64);
-    const th = tw * CAP * 0.95 + tw * 0.4;
-    const gapY = Math.min(50, (H - TOP - BOTTOM - rows * th) / (rows + 1));
+    const TOP = Zen.inset.top + 18, BOTTOM = Zen.inset.bottom; // + room for the lifted tube
+    const avail = Math.max(60, H - TOP - BOTTOM);
+    const ratio = CAP * 0.95 + 0.4; // tube height / width
+    // Pick the number of rows that gives the widest tubes that still fit both ways.
+    let rows = 1, perRow = count, tw = 0;
+    for (let r = 1; r <= count; r++) {
+      const pr = Math.ceil(count / r);
+      const w = Math.min(64, W / (pr * 1.7), (avail - (r - 1) * 24) / (r * ratio));
+      if (w > tw) { tw = w; rows = r; perRow = pr; }
+    }
+    tw = Math.max(18, tw);
+    const th = tw * ratio;
+    const gapY = rows > 1 ? Zen.clamp((avail - rows * th) / (rows - 1), 0, 50) : 0;
     const totalH = rows * th + (rows - 1) * gapY;
-    const y0 = TOP + (H - TOP - BOTTOM - totalH) / 2;
+    const y0 = TOP + (avail - totalH) / 2;
     rects = [];
     for (let i = 0; i < count; i++) {
       const row = Math.floor(i / perRow), col = i % perRow;
@@ -92,7 +139,7 @@
     actions: [
       { label: '↶ Annulla', run: () => { if (history.length && winTimer <= 0) { tubes = history.pop(); sel = -1; Zen.tone(300, { dur: 0.1, vol: 0.08 }); } } },
       { label: '⟲ Ricomincia', run: () => { if (winTimer <= 0) { tubes = clone(initial); history = []; sel = -1; } } },
-      { label: '🎲 Nuovo', run: () => newPuzzle() }
+      { label: '🎲 Nuovo', run: () => { if (winTimer <= 0) newPuzzle(); } } // during the win animation the next level is already coming
     ],
     start(w, h) { W = w; H = h; level = Zen.store.get('tubes.level', 1); confetti = []; newPuzzle(); },
     resize(w, h) { W = w; H = h; layout(); },

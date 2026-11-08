@@ -2,3 +2,26 @@ node_modules/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Flutter app shell (lib/, android/, ios/)
+*.class
+*.log
+*.iml
+.idea/
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+**/ios/Flutter/.last_build_id
+app.*.symbols
+app.*.map.json
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Android signing: never commit the upload key or its passwords
+/android/key.properties
+*.jks
+*.keystore

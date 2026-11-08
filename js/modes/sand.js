@@ -1,23 +1,42 @@
 'use strict';
 // Zen sand garden: drag to rake, tap to place a stone with ripples around it.
 (() => {
-  let W = 0, H = 0, sand = null, sctx = null, stones = [], rake = null, hiss = null;
+  // The sand is a square offscreen canvas as large as the longest side, so rotating the
+  // phone or resizing the window only shows a different part of it instead of wiping it.
+  let W = 0, H = 0, sand = null, sctx = null, sandDpr = 1, sandSize = 0, grain = null;
+  let stones = [], rake = null, hiss = null;
 
-  function makeSand() {
-    const dpr = Zen.dpr || 1;
-    sand = document.createElement('canvas');
-    sand.width = Math.max(1, Math.round(W * dpr));
-    sand.height = Math.max(1, Math.round(H * dpr));
-    sctx = sand.getContext('2d');
-    sctx.scale(dpr, dpr);
-    sctx.fillStyle = '#e9dcbf';
-    sctx.fillRect(0, 0, W, H);
-    const n = Math.floor(W * H / 7);
-    for (let i = 0; i < n; i++) {
-      sctx.fillStyle = Math.random() < 0.5 ? 'rgba(150,120,80,0.12)' : 'rgba(255,255,245,0.25)';
-      sctx.fillRect(Math.random() * W, Math.random() * H, 1.2, 1.2);
+  // Small tile of sand grains, repeated as a pattern (much cheaper than one rect per grain).
+  function grainTile(dpr) {
+    const S = 128;
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = Math.round(S * dpr);
+    const t = tile.getContext('2d');
+    t.scale(dpr, dpr);
+    t.fillStyle = '#e9dcbf';
+    t.fillRect(0, 0, S, S);
+    for (let i = 0; i < (S * S) / 7; i++) {
+      t.fillStyle = Math.random() < 0.5 ? 'rgba(150,120,80,0.12)' : 'rgba(255,255,245,0.25)';
+      t.fillRect(Math.random() * S, Math.random() * S, 1.2, 1.2);
     }
-    stones = [];
+    return tile;
+  }
+
+  function makeSand(keep = false) {
+    const dpr = Zen.dpr || 1;
+    const size = Math.max(W, H, 1);
+    if (keep && sand && dpr === sandDpr && size <= sandSize) return; // still big enough
+    const old = keep ? sand : null;
+    if (!grain || dpr !== sandDpr) grain = grainTile(dpr);
+    sand = document.createElement('canvas');
+    sand.width = sand.height = Math.round(size * dpr);
+    sctx = sand.getContext('2d');
+    sctx.fillStyle = sctx.createPattern(grain, 'repeat');
+    sctx.fillRect(0, 0, sand.width, sand.height);
+    if (old) sctx.drawImage(old, 0, 0, sandSize * dpr, sandSize * dpr);
+    sctx.scale(dpr, dpr);
+    sandDpr = dpr; sandSize = size;
+    if (!keep) stones = [];
   }
 
   function groove(x0, y0, x1, y1) {
@@ -64,7 +83,7 @@
       { label: '🌊 Liscia la sabbia', run: () => { makeSand(); Zen.noise({ dur: 0.8, vol: 0.12, type: 'bandpass', freq: 600 }); } }
     ],
     start(w, h) { W = w; H = h; makeSand(); Zen.hud('Disegna con il dito'); },
-    resize(w, h) { W = w; H = h; makeSand(); },
+    resize(w, h) { W = w; H = h; makeSand(true); },
     down(x, y, id) {
       rake = { id, x, y, moved: 0, t0: performance.now() };
       if (!hiss) hiss = Zen.loopNoise({ type: 'bandpass', freq: 900, q: 0.6 });
@@ -86,7 +105,7 @@
     stop() { if (hiss) hiss.stop(); hiss = null; rake = null; },
     update(dt) { for (const s of stones) s.t += dt; },
     draw(ctx) {
-      ctx.drawImage(sand, 0, 0, W, H);
+      ctx.drawImage(sand, 0, 0, W * sandDpr, H * sandDpr, 0, 0, W, H);
       for (const s of stones) {
         const k = Math.min(1, s.t * 6);
         ctx.save();

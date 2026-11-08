@@ -1,7 +1,7 @@
 'use strict';
 // Musical drops: tap to drop, equal colours merge into a bigger drop and play a note.
 (() => {
-  const TOP = 70;
+  const LIMIT = 80; // collisions are O(n²): beyond this the oldest small drop evaporates
   const COLORS = ['#7fd1ff', '#7ff0c8', '#b6f27f', '#ffe27f', '#ffb37f', '#ff8fb1', '#c99bff', '#ffffff'];
   const MAX = COLORS.length - 1;
   let W = 0, H = 0, drops = [], sparks = [], merges = 0, unit = 14;
@@ -12,7 +12,13 @@
     const r = Math.random();
     const lvl = r < 0.55 ? 0 : r < 0.85 ? 1 : 2;
     const rad = radius(lvl);
-    drops.push({ x: Zen.clamp(x, rad, W - rad), y: Math.max(TOP + rad, y), vx: Zen.rand(-20, 20), vy: 0, lvl, r: rad, born: 0, dead: false });
+    if (drops.length >= LIMIT) {
+      const minLvl = Math.min(...drops.map(d => d.lvl));
+      const i = drops.findIndex(d => d.lvl === minLvl);
+      burst(drops[i].x, drops[i].y, COLORS[drops[i].lvl], 6, 120);
+      drops.splice(i, 1);
+    }
+    drops.push({ x: Zen.clamp(x, rad, W - rad), y: Math.max(Zen.inset.top + rad, y), vx: Zen.rand(-20, 20), vy: 0, lvl, r: rad, born: 0, dead: false });
     Zen.tone(Zen.note(lvl), { dur: 0.25, vol: 0.08, type: 'sine', slide: 1.5 });
     Zen.vibrate(6);
   }

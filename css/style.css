@@ -27,7 +27,7 @@ body {
   user-select: none;
   -webkit-user-select: none;
 }
-button { font: inherit; color: inherit; cursor: pointer; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 [hidden] { display: none !important; }
 
 /* Menu */
@@ -116,5 +116,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex; justify-content: center; flex-wrap: wrap; gap: 8px;
   padding: 10px 16px max(14px, env(safe-area-inset-bottom));
   pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .pill { transition: none; }
+  .card:hover, .card:active, .pill:active { transform: none; }
 }
 .actions .pill { pointer-events: auto; background: var(--bar); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }

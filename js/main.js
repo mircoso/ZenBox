@@ -11,6 +11,7 @@
   const actionsEl = document.getElementById('actions');
   const soundBtn = document.getElementById('toggle-sound');
   const hapticsBtn = document.getElementById('toggle-haptics');
+  const topbar = game.querySelector('.topbar');
 
   let current = null, W = 0, H = 0, last = 0, raf = 0;
   Zen.hud = (text) => { hudEl.textContent = text; };
@@ -27,10 +28,17 @@
   function renderSettings() {
     soundBtn.textContent = Zen.settings.sound ? '🔊 Suono attivo' : '🔇 Suono spento';
     hapticsBtn.textContent = Zen.settings.haptics ? '📳 Vibrazione attiva' : '📴 Vibrazione spenta';
+    soundBtn.setAttribute('aria-pressed', String(Zen.settings.sound));
+    hapticsBtn.setAttribute('aria-pressed', String(Zen.settings.haptics));
   }
   soundBtn.addEventListener('click', () => { Zen.settings.sound = !Zen.settings.sound; Zen.store.set('sound', Zen.settings.sound); renderSettings(); });
   hapticsBtn.addEventListener('click', () => { Zen.settings.haptics = !Zen.settings.haptics; Zen.store.set('haptics', Zen.settings.haptics); renderSettings(); Zen.vibrate(20); });
   renderSettings();
+
+  // Ad consent settings: the app shows this button when the privacy rules (GDPR) require it.
+  const privacyBtn = document.getElementById('privacy');
+  privacyBtn.addEventListener('click', () => Zen.native('privacy'));
+  Zen.showPrivacyButton = (show) => { privacyBtn.hidden = !show; };
 
   function resize() {
     const r = canvas.getBoundingClientRect();
@@ -40,6 +48,12 @@
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     Zen.dpr = dpr;
+    // Space covered by the top bar and the action buttons (taller on phones with a notch).
+    const hasActions = actionsEl.children.length > 0;
+    Zen.inset = {
+      top: Math.round(topbar.getBoundingClientRect().bottom - r.top + 10),
+      bottom: Math.round(r.bottom - (hasActions ? actionsEl.getBoundingClientRect().top : r.bottom) + 12)
+    };
     if (current && current.resize) current.resize(W, H);
   }
 
@@ -64,15 +78,23 @@
     last = performance.now();
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(loop);
+    // One history entry per game, so the Android back button returns to the menu.
+    if (!(history.state && history.state.zen)) history.pushState({ zen: m.id }, '');
   }
 
   function close() {
+    if (current && current.save) current.save();
     if (current && current.stop) current.stop();
     current = null;
     cancelAnimationFrame(raf);
     game.hidden = true;
     menu.hidden = false;
   }
+  function requestClose() {
+    if (history.state && history.state.zen) history.back(); // popstate below closes the game
+    else close();
+  }
+  window.addEventListener('popstate', () => { if (current) close(); });
 
   function loop(t) {
     const dt = Math.min(0.05, (t - last) / 1000);
@@ -104,7 +126,11 @@
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-  document.getElementById('back').addEventListener('click', close);
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) close(); });
+  document.getElementById('back').addEventListener('click', requestClose);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) requestClose(); });
+  // Save progress when the tab is hidden or closed, not only when going back to the menu.
+  const save = () => { if (current && current.save) current.save(); };
+  window.addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
   window.addEventListener('resize', () => { if (current) resize(); });
 })();

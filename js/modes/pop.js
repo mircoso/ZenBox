@@ -1,28 +1,32 @@
 'use strict';
 // Endless bubble wrap. Golden bubbles pop their neighbours in a chain.
 (() => {
-  const TOP = 70, BOTTOM = 70;
   let W = 0, H = 0, bubbles = [], parts = [], queue = [], size = 60;
   let refill = 0, total = 0, time = 0, pressed = new Set();
 
-  function build() {
+  // Lay the sheet out for the current size. With `keep`, bubbles keep their state (popped,
+  // colour, golden) and only move, so rotating the phone doesn't throw the sheet away.
+  function build(keep = false) {
+    const TOP = Zen.inset.top, BOTTOM = Zen.inset.bottom;
     size = Zen.clamp(Math.min(W, H - TOP - BOTTOM) / 6, 52, 84);
     const cols = Math.max(1, Math.floor((W - 16) / size));
     const rows = Math.max(1, Math.floor((H - TOP - BOTTOM) / size));
     const ox = (W - cols * size) / 2 + size / 2;
     const oy = TOP + (H - TOP - BOTTOM - rows * size) / 2 + size / 2;
-    const hue = Zen.rand(0, 360);
+    const old = keep ? bubbles : [];
+    const hue = old.length ? old[0].h : Zen.rand(0, 360);
     bubbles = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        bubbles.push({
-          x: ox + c * size, y: oy + r * size, r: size * 0.42,
-          h: (hue + (r + c) * 7) % 360,
-          popped: false, t: 0, special: Math.random() < 0.06, wob: Math.random() * 6
-        });
-      }
+    for (let i = 0; i < rows * cols; i++) {
+      const r = Math.floor(i / cols), c = i % cols;
+      const b = old[i] || {
+        h: (hue + (r + c) * 7) % 360,
+        popped: false, t: 0, special: Math.random() < 0.06, wob: Math.random() * 6
+      };
+      bubbles.push(Object.assign(b, { x: ox + c * size, y: oy + r * size, r: size * 0.42 }));
     }
-    refill = 0;
+    if (!keep) { queue = []; refill = 0; return; } // pending chain pops belong to the old sheet
+    queue = queue.filter(q => bubbles.includes(q.b));
+    if (refill <= 0 && bubbles.every(b => b.popped)) refill = 1.1;
   }
 
   function pop(b, chain) {
@@ -57,7 +61,7 @@
     desc: 'Scoppia bolle all’infinito. Quelle dorate fanno reazione a catena.',
     actions: [{ label: '✨ Nuovo foglio', run: () => build() }],
     start(w, h) { W = w; H = h; total = 0; parts = []; queue = []; build(); Zen.hud('Tocca o trascina'); },
-    resize(w, h) { W = w; H = h; build(); },
+    resize(w, h) { W = w; H = h; build(true); },
     down(x, y, id) { pressed.add(id); const b = hit(x, y); if (b) pop(b, 0); },
     move(x, y, id) { if (!pressed.has(id)) return; const b = hit(x, y); if (b) pop(b, 0); },
     up(x, y, id) { pressed.delete(id); },

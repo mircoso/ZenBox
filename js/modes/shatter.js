@@ -73,7 +73,7 @@
       addShard([...inner, ...outer.slice().reverse()], ix, iy, 1);
     }
     shards.forEach(sh => { if (!sh.fill) { sh.fill = s.fill; sh.stroke = s.stroke; } });
-    flashes.push({ x: ix, y: iy, t: 0 });
+    if (!Zen.reducedMotion) flashes.push({ x: ix, y: iy, t: 0 }); // skip the white flash for reduced motion
     obj = null;
     broken++;
     kind++;
