@@ -8,7 +8,9 @@ const crypto = require('crypto');
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
 // Needed on the site but not by the game when offline.
-const SITE_ONLY = ['404.html', '_headers', 'robots.txt', 'LICENSE', 'sw.js'];
+const SITE_ONLY = ['404.html', '_headers', 'robots.txt', 'LICENSE', 'sw.js', 'sitemap.xml',
+  // Ownership checks for Google Search Console, Bing Webmaster Tools and IndexNow: public by design, do not remove.
+  'google0a542a5f73da1614.html', 'BingSiteAuth.xml', '7e4377b2e72dbd528cda31521c67b380.txt'];
 const GAME = ['index.html', 'manifest.webmanifest', 'icon.svg', 'css', 'icons', 'js', 'privacy'];
 
 const walk = (rel) => fs.statSync(path.join(root, rel)).isDirectory()

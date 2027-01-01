@@ -39,6 +39,8 @@ js/ads.js           solo web: banner AdSense nel menu (spento finché AD_SLOT è
 sw.js               service worker (copia offline)
 manifest.webmanifest, icon.svg, icons/   dati e icone per l'installazione
 privacy/, 404.html, _headers, robots.txt pagine e intestazioni del sito
+sitemap.xml, google*.html, BingSiteAuth.xml, 7e4377b2e72dbd528cda31521c67b380.txt
+                    motori di ricerca: mappa e verifiche di Google, Bing e IndexNow (non vanno tolti)
 tools/build-web.js  prepara dist/, la cartella pubblicata sul web
 serve.js            server statico per lo sviluppo
 lib/                app Flutter: WebView con il gioco + banner AdMob + consenso privacy
