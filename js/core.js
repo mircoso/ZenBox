@@ -19,13 +19,37 @@ const Zen = (() => {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       ac = new AC();
+      audioSession();
       master = ac.createGain();
       master.gain.value = 0.6;
       master.connect(ac.destination);
     }
-    if (ac.state === 'suspended') ac.resume();
+    wake();
     return ac;
   }
+  // iOS also has an 'interrupted' state (phone call, app switch), so resume from anything but 'running'.
+  function wake() { if (ac && ac.state !== 'running' && !document.hidden) ac.resume().catch(() => { /* needs a tap */ }); }
+  // iOS mutes Web Audio when the side switch is on silent, unless the page declares it plays media.
+  function audioSession() {
+    try { if (navigator.audioSession) navigator.audioSession.type = settings.sound ? 'playback' : 'auto'; } catch { /* unsupported */ }
+  }
+  function setSound(on) {
+    settings.sound = on;
+    store.set('sound', on);
+    audioSession();
+    if (!on) { if (ac) ac.suspend().catch(() => {}); return; }
+    tone(note(5), { dur: 0.4, vol: 0.15 }); // audible confirmation
+  }
+  // iOS lets audio start only when the finger is lifted, not on pointerdown: every tap wakes it up if needed.
+  for (const type of ['touchend', 'pointerup', 'click', 'keydown']) {
+    document.addEventListener(type, () => { if (settings.sound) audio(); }, { capture: true, passive: true });
+  }
+  // In background, free the audio for other apps; coming back, a fresh resume avoids a context that is running but mute.
+  document.addEventListener('visibilitychange', () => {
+    if (!ac) return;
+    if (document.hidden) ac.suspend().catch(() => {});
+    else if (settings.sound) wake();
+  });
   function tone(freq, { dur = 0.3, type = 'sine', vol = 0.2, attack = 0.005, delay = 0, slide = 0 } = {}) {
     const a = audio(); if (!a) return;
     const t = a.currentTime + delay;
@@ -107,7 +131,7 @@ const Zen = (() => {
   const reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   return {
     // inset: canvas area covered by the top bar / action buttons, updated by main.js on resize.
-    store, settings, reducedMotion, inset: { top: 70, bottom: 70 }, native, audio, tone, noise, loopNoise, note, chord, vibrate,
+    store, settings, reducedMotion, inset: { top: 70, bottom: 70 }, native, audio, setSound, tone, noise, loopNoise, note, chord, vibrate,
     rand, randInt, clamp, shuffle, modes,
     register(m) { modes.push(m); },
     hud() { /* replaced by main.js */ }

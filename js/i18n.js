@@ -38,6 +38,7 @@ Zen.dict = {
   '{n} fusioni · {b} rotte': '{n} merged · {b} broken',
   'Tocca per creare una goccia,': 'Tap to make a drop,',
   'trascinala e lanciala contro le altre': 'then drag and throw it at the others',
+  'Due tocchi e scoppia': 'Double tap to pop it',
   // tubes
   'Provette': 'Test tubes',
   'Travasa i colori finché ogni provetta ne ha uno solo.': 'Pour the colours until each tube holds just one.',

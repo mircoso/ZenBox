@@ -6,7 +6,7 @@
 // AD_SLOT too: it relaxes the security headers and switches the privacy texts. See README.md.
 (() => {
   const AD_CLIENT = 'ca-pub-5549664777890806';
-  const AD_SLOT = '';
+  const AD_SLOT = ''; // set to 2423426159 (ad unit "ZenBox menu") once AdSense approves mircoso.com
   if (!AD_SLOT || !location.protocol.startsWith('http')) return;
 
   const box = document.getElementById('ad');

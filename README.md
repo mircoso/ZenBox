@@ -8,7 +8,7 @@ Un gioco anti-stress gratuito e open source per browser (anche da telefono) con 
 |---|---|
 | 🔵 **Pluriball** | Tocca o trascina per scoppiare le bolle. Le bolle dorate scoppiano quelle vicine a catena. Il foglio si rigenera con nuovi colori. |
 | ⛩️ **Giardino zen** | Trascina per rastrellare la sabbia, tocca per posare un sasso con i cerchi attorno. "Liscia la sabbia" ricomincia. |
-| 💧 **Gocce musicali** | Tocca per creare gocce, trascinale e lanciale. Due gocce dello stesso colore si fondono in una più grande e suonano una nota (scala pentatonica). Se le lanci troppo forte possono rompersi, e quelle grandi sono instabili: tremano e si spezzano, a meno di fonderle in tempo. L'ultimo livello esplode in un accordo. |
+| 💧 **Gocce musicali** | Tocca per creare gocce, trascinale e lanciale. Due gocce dello stesso colore si fondono in una più grande e suonano una nota (scala pentatonica). Se le lanci troppo forte possono rompersi, e quelle grandi sono instabili: tremano e si spezzano, a meno di fonderle in tempo. Con due tocchi su una goccia la fai scoppiare. L'ultimo livello esplode in un accordo. |
 | 🧪 **Provette** | Travasa i colori finché ogni provetta ne contiene uno solo. Annulla, ricomincia, livelli crescenti (salvati). |
 | 🌸 **Respiro** | Tieni premuto mentre inspiri (4s + 2s), lascia mentre espiri (6s). Ogni respiro fatto bene fa sbocciare un fiore (salvati). |
 | 🔨 **Rompi tutto** | Tocca gli oggetti per mandarli in frantumi. Casse e rocce resistono a più colpi; ghiaccio e cristalli si riparano se smetti di colpirli. |

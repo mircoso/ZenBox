@@ -1,6 +1,6 @@
 // ZenBox - Copyright (C) 2026-2027 Mirco Solato - SPDX-License-Identifier: AGPL-3.0-or-later
 'use strict';
-// Musical drops: tap to drop, drag and throw. Equal colours merge into a bigger drop and play a note.
+// Musical drops: tap to drop, drag and throw, double tap to pop. Equal colours merge into a bigger drop and play a note.
 // Drops thrown too hard break on impact, and big drops are unstable: they may tremble and break on their own.
 (() => {
   const LIMIT = 80; // collisions are O(n²): beyond this the oldest small drop evaporates
@@ -11,7 +11,12 @@
   const UNSTABLE = { 4: 0.03, 5: 0.06, 6: 0.1 }; // chance per second that a big drop starts to tremble
   const TREMBLE = 1.1; // seconds between the first tremble and the break: merging in time saves the drop
   let W = 0, H = 0, drops = [], sparks = [], merges = 0, breaks = 0, unit = 14;
+  const TAP = 250, DOUBLE_TAP = 350; // ms: longest press that counts as a tap / longest pause between two taps
+  let lastTap = null; // { d, x, y, t }: last drop tapped without dragging it
   const held = new Map(); // pointerId -> { d, x, y, trail } for the drops being dragged
+
+  // The drops rest above the action buttons, not behind them.
+  const floor = () => H - Zen.inset.bottom;
 
   const radius = (lvl) => unit * (1 + lvl * 0.45);
 
@@ -25,7 +30,7 @@
       burst(old.x, old.y, COLORS[old.lvl], 6, 120);
       drops.splice(drops.indexOf(old), 1);
     }
-    const d = add(Zen.clamp(x, rad, W - rad), Math.max(Zen.inset.top + rad, y), Zen.rand(-20, 20), 0, lvl);
+    const d = add(Zen.clamp(x, rad, W - rad), Math.max(Zen.inset.top + rad, Math.min(floor() - rad, y)), Zen.rand(-20, 20), 0, lvl);
     Zen.tone(Zen.note(lvl), { dur: 0.25, vol: 0.08, type: 'sine', slide: 1.5 });
     Zen.vibrate(6);
     return d;
@@ -55,6 +60,25 @@
     Zen.noise({ dur: 0.18, vol: 0.12, type: 'bandpass', freq: 1800, q: 0.9 });
     Zen.tone(Zen.note(d.lvl + 5), { dur: 0.35, vol: 0.1, slide: 0.45 });
     Zen.vibrate([12, 20, 18]);
+  }
+
+  // Double tap: the drop pops for good and pushes the others away.
+  function explode(d) {
+    d.dead = true;
+    drops.splice(drops.indexOf(d), 1);
+    breaks++;
+    score();
+    burst(d.x, d.y, COLORS[d.lvl], 24 + d.lvl * 8, 320 + d.lvl * 40);
+    const reach = d.r * 5;
+    for (const o of drops) {
+      const dx = o.x - d.x, dy = o.y - d.y, dist = Math.hypot(dx, dy) || 0.01;
+      if (o.held || dist > reach) continue;
+      const push = 520 * (1 - dist / reach);
+      o.vx += dx / dist * push; o.vy += dy / dist * push - push * 0.5;
+    }
+    Zen.noise({ dur: 0.25, vol: 0.15, type: 'lowpass', freq: 1600 });
+    Zen.tone(Zen.note(d.lvl + 5), { dur: 0.6, vol: 0.14, slide: 2 });
+    Zen.vibrate([20, 30, 30]);
   }
 
   // First impact after a throw: the harder the throw and the bigger the drop, the more likely it breaks.
@@ -102,16 +126,16 @@
       h.d.vx = Zen.clamp((h.x - h.d.x) * 18, -1500, 1500);
       h.d.vy = Zen.clamp((h.y - h.d.y) * 18, -1500, 1500);
     }
-    const top = Zen.inset.top;
+    const top = Zen.inset.top, bottom = floor();
     for (const d of drops.slice()) {
       if (d.dead) continue;
       if (!d.held) { d.vy += 900 * dt; d.vx *= 0.995; }
       d.x += d.vx * dt; d.y += d.vy * dt;
-      if (d.force && (d.x < d.r || d.x > W - d.r || d.y > H - d.r || d.y < top + d.r) && impact(d)) continue;
+      if (d.force && (d.x < d.r || d.x > W - d.r || d.y > bottom - d.r || d.y < top + d.r) && impact(d)) continue;
       if (d.y < top + d.r && d.vy < 0) { d.y = top + d.r; d.vy = Math.abs(d.vy) * 0.3; }
       if (d.x < d.r) { d.x = d.r; d.vx = Math.abs(d.vx) * 0.4; }
       if (d.x > W - d.r) { d.x = W - d.r; d.vx = -Math.abs(d.vx) * 0.4; }
-      if (d.y > H - d.r) { d.y = H - d.r; d.vy = -Math.abs(d.vy) * 0.3; d.vx *= 0.96; }
+      if (d.y > bottom - d.r) { d.y = bottom - d.r; d.vy = -Math.abs(d.vy) * 0.3; d.vx *= 0.96; }
     }
     for (let i = 0; i < drops.length; i++) {
       const a = drops[i]; if (a.dead) continue;
@@ -144,19 +168,23 @@
   const mode = {
     id: 'drops', name: Zen.t('Gocce musicali'), emoji: '💧', color: '#a98bff',
     desc: Zen.t('Lancia le gocce: quelle uguali si fondono, ma troppo forte si rompono.'),
-    actions: [{ label: Zen.t('🧽 Svuota'), run: () => { for (const d of drops) burst(d.x, d.y, COLORS[d.lvl], 4, 150); drops = []; held.clear(); Zen.noise({ dur: 0.5, vol: 0.1, type: 'lowpass', freq: 900 }); } }],
-    start(w, h) { W = w; H = h; drops = []; sparks = []; held.clear(); merges = breaks = 0; unit = Zen.clamp(Math.min(W, 520) / 28, 11, 18); Zen.hud(Zen.t('Tocca o lancia')); },
+    actions: [{ label: Zen.t('🧽 Svuota'), run: () => { for (const d of drops) burst(d.x, d.y, COLORS[d.lvl], 4, 150); drops = []; held.clear(); lastTap = null; Zen.noise({ dur: 0.5, vol: 0.1, type: 'lowpass', freq: 900 }); } }],
+    start(w, h) { W = w; H = h; drops = []; sparks = []; held.clear(); lastTap = null; merges = breaks = 0; unit = Zen.clamp(Math.min(W, 520) / 28, 11, 18); Zen.hud(Zen.t('Tocca o lancia')); },
     resize(w, h) { W = w; H = h; unit = Zen.clamp(Math.min(W, 520) / 28, 11, 18); },
     down(x, y, id) {
+      const t = performance.now(), tap = lastTap;
+      lastTap = null;
+      if (tap && t - tap.t < DOUBLE_TAP && Math.hypot(tap.x - x, tap.y - y) < 30 && !tap.d.held && drops.includes(tap.d) && Math.hypot(tap.d.x - x, tap.d.y - y) < tap.d.r + 24) { explode(tap.d); return; }
       // Pick up the closest drop under the finger, or make a new one.
       let d = null, best = Infinity;
       for (const o of drops) {
         const dist = Math.hypot(o.x - x, o.y - y) - o.r;
         if (!o.held && dist < 10 && dist < best) { best = dist; d = o; }
       }
-      if (!d) d = spawn(x, y);
+      const fresh = !d; // the tap that creates a drop doesn't count towards the double tap
+      if (fresh) d = spawn(x, y);
       d.held = true; d.force = 0;
-      held.set(id, { d, x, y, trail: [{ x, y, t: performance.now() }] });
+      held.set(id, { d, x, y, fresh, start: { x, y, t }, trail: [{ x, y, t }] });
     },
     move(x, y, id) {
       const h = held.get(id); if (!h) return;
@@ -170,6 +198,7 @@
       held.delete(id);
       const d = h.d, now = performance.now(), first = h.trail[0], end = h.trail[h.trail.length - 1];
       d.held = false;
+      if (!h.fresh && now - h.start.t < TAP && Math.hypot(h.x - h.start.x, h.y - h.start.y) < 12) lastTap = { d, x: h.x, y: h.y, t: now };
       // Speed of the last finger movement; zero if the finger stopped before letting go.
       const dt = (end.t - first.t) / 1000;
       let vx = 0, vy = 0;
@@ -195,6 +224,7 @@
       const g = ctx.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, '#141a33'); g.addColorStop(1, '#2a1f45');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(0, floor(), W, H - floor());
       for (const d of drops) {
         const pop = d.born < 0.18 ? 0.7 + d.born / 0.18 * 0.3 : 1;
         const r = d.r * pop;
@@ -220,6 +250,7 @@
         ctx.font = '16px system-ui, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(Zen.t('Tocca per creare una goccia,'), W / 2, H / 2 - 12);
         ctx.fillText(Zen.t('trascinala e lanciala contro le altre'), W / 2, H / 2 + 12);
+        ctx.fillText(Zen.t('Due tocchi e scoppia'), W / 2, H / 2 + 36);
       }
     }
   };

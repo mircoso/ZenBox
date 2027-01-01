@@ -32,7 +32,7 @@
     soundBtn.setAttribute('aria-pressed', String(Zen.settings.sound));
     hapticsBtn.setAttribute('aria-pressed', String(Zen.settings.haptics));
   }
-  soundBtn.addEventListener('click', () => { Zen.settings.sound = !Zen.settings.sound; Zen.store.set('sound', Zen.settings.sound); renderSettings(); });
+  soundBtn.addEventListener('click', () => { Zen.setSound(!Zen.settings.sound); renderSettings(); });
   hapticsBtn.addEventListener('click', () => { Zen.settings.haptics = !Zen.settings.haptics; Zen.store.set('haptics', Zen.settings.haptics); renderSettings(); Zen.vibrate(20); });
   renderSettings();
 
