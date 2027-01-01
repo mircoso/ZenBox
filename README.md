@@ -87,6 +87,12 @@ Da fare una volta sola nella dashboard di Cloudflare, creando un progetto **Page
 Il dominio è già su Cloudflare, quindi il record DNS e il certificato vengono creati da soli. Poi ogni push su `main`
 aggiorna il sito, e chi ha installato il gioco riceve la nuova versione alla prima apertura con la rete.
 
+### Visite (GoatCounter)
+
+Le visite si vedono su <https://zenbox.goatcounter.com>. Lo script viene aggiunto da `tools/build-web.js` solo alle pagine
+del sito: le app usano lo stesso `index.html` e non contano nulla. I due indirizzi che usa sono permessi in `_headers`.
+In locale non conta; per escludere il proprio browser basta aprire una volta `https://zenbox.mircoso.com/#toggle-goatcounter`.
+
 ### Pubblicità sul web (AdSense)
 
 Il codice è pronto ma spento: finché `AD_SLOT` in [js/ads.js](js/ads.js) è vuoto, il sito non carica nulla da Google.

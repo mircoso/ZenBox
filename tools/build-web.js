@@ -84,11 +84,17 @@ const adsOn = adSlot[1] !== '';
 // AdSense does not support a list of allowed hosts, and a static site cannot use nonces: any https source must be allowed.
 const ADS_CSP = "default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
+// Visit counter, on the site only: index.html in the repo is also the page inside the store apps, which have no statistics.
+// Its two hosts are allowed in _headers.
+const COUNTER = `<script data-goatcounter="https://zenbox.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>`;
+
 function transform(f, text) {
   if (f.endsWith('.html')) {
     // Cloudflare and browsers keep .js and .css for hours: a new address for each version avoids mixing old and new files.
     text = text.replace('<span id="version">dev<', `<span id="version">${appVersion} (${version.slice(0, 7)})<`);
     text = text.replace(/((?:src|href)="[./]*(?:css|js)\/[^"?]+\.(?:css|js))"/g, `$1?v=${version}"`);
+    text = text.replace('</body>', `  ${COUNTER}\n</body>`);
     return adsOn
       ? text.replace(/[ \t]*<!--ads:off-->[\s\S]*?<!--\/ads:off-->\r?\n/g, '').replace(/[ \t]*<!--ads:on\r?\n([\s\S]*?)[ \t]*\/ads:on-->\r?\n/g, '$1')
       : text.replace(/[ \t]*<!--ads:on[\s\S]*?\/ads:on-->\r?\n/g, '').replace(/[ \t]*<!--\/?ads:off-->\r?\n/g, '');
@@ -116,4 +122,7 @@ for (const [f, text] of Object.entries(generated)) {
   fs.writeFileSync(path.join(dist, f), transform(f, text) ?? text);
 }
 if (!fs.readFileSync(path.join(dist, 'sw.js'), 'utf8').includes(version)) { console.error('VERSION not found in sw.js'); process.exit(1); }
+for (const f of offline.filter((f) => f.endsWith('.html'))) {
+  if (!fs.readFileSync(path.join(dist, f), 'utf8').includes(COUNTER)) { console.error('Visit counter missing in', f); process.exit(1); }
+}
 console.log(`dist/ ready: ${offline.length + SITE_ONLY.length} files, version ${version}, ads ${adsOn ? 'on' : 'off'}`);
