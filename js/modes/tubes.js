@@ -80,17 +80,10 @@
     Zen.hud(Zen.t('Livello {n}', { n: level }));
   }
 
-  const ask = document.getElementById('tubes-restart');
-  ask.addEventListener('close', () => {
-    if (ask.returnValue !== 'first') return;
-    level = 1; Zen.store.set('tubes.level', level);
-    newPuzzle();
-  });
-
   // First press: this level from the start. Pressed again with nothing to undo: offer to go back to level 1.
   function restart() {
     if (winTimer > 0) return;
-    if (!history.length && level > 1) { ask.returnValue = ''; ask.showModal(); return; }
+    if (!history.length && level > 1) { Zen.askFirstLevel(() => { level = 1; Zen.store.set('tubes.level', level); newPuzzle(); }); return; }
     notice = { text: history.length ? (level > 1 ? Zen.t('Livello da capo. Premi ancora per il livello 1') : Zen.t('Livello da capo')) : Zen.t('Sei già all’inizio'), t: 2.5 };
     tubes = clone(initial); history = []; sel = -1;
     Zen.tone(Zen.note(4), { dur: 0.25, vol: 0.1, slide: 0.5 });
@@ -178,7 +171,6 @@
       { label: Zen.t('🎲 Nuovo'), run: () => { if (winTimer <= 0) newPuzzle(); } } // during the win animation the next level is already coming
     ],
     start(w, h) { W = w; H = h; level = Zen.store.get('tubes.level', 1); confetti = []; newPuzzle(); },
-    stop() { if (ask.open) ask.close(''); },
     resize(w, h) { W = w; H = h; layout(); },
     down(x, y) {
       if (winTimer > 0) return;

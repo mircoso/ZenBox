@@ -127,12 +127,20 @@ const Zen = (() => {
     return arr;
   }
 
+  // Asks before going back to level 1 (dialog in index.html), then runs the given function.
+  function askFirstLevel(run) {
+    const d = document.getElementById('first-level');
+    d.returnValue = '';
+    d.onclose = () => { if (d.returnValue === 'first') run(); };
+    d.showModal();
+  }
+
   const modes = [];
   const reducedMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   return {
     // inset: canvas area covered by the top bar / action buttons, updated by main.js on resize.
     store, settings, reducedMotion, inset: { top: 70, bottom: 70 }, native, audio, setSound, tone, noise, loopNoise, note, chord, vibrate,
-    rand, randInt, clamp, shuffle, modes,
+    rand, randInt, clamp, shuffle, askFirstLevel, modes,
     register(m) { modes.push(m); },
     hud() { /* replaced by main.js */ }
   };

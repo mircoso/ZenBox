@@ -107,6 +107,8 @@
   function close() {
     if (current && current.save) current.save();
     if (current && current.stop) current.stop();
+    const ask = document.getElementById('first-level');
+    if (ask.open) ask.close('');
     current = null;
     cancelAnimationFrame(raf);
     game.hidden = true;

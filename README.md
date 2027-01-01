@@ -1,6 +1,6 @@
 # ZenBox
 
-Un gioco anti-stress gratuito e open source per browser (anche da telefono) con sei modalità.
+Un gioco anti-stress gratuito e open source per browser (anche da telefono) con dieci modalità.
 
 **Gioca: <https://zenbox.mircoso.com/>** (si può installare come app e funziona offline)
 
@@ -12,6 +12,10 @@ Un gioco anti-stress gratuito e open source per browser (anche da telefono) con 
 | 🧪 **Provette** | Travasa i colori finché ogni provetta ne contiene uno solo. 20 livelli di difficoltà crescente (salvati): fino a 8 colori e 6 strati, con livelli speciali a strati coperti o con una sola provetta vuota. Ogni schema è casuale e sempre risolvibile; dopo il 20 tornano i più difficili. |
 | 🌸 **Respiro** | Tieni premuto mentre inspiri (4s + 2s), lascia mentre espiri (6s). Ogni respiro fatto bene fa sbocciare un fiore (salvati). |
 | 🔨 **Rompi tutto** | Tocca gli oggetti per mandarli in frantumi. Casse e rocce resistono a più colpi; ghiaccio e cristalli si riparano se smetti di colpirli. |
+| 🌀 **Mandala** | Disegna con il dito: ogni segno si ripete a specchio attorno al centro. Puoi cambiare petali e colori e, nella versione web, salvare l'immagine. |
+| 🧼 **Taglia il sapone** | Passa il dito sulla saponetta per affettarla: le fette piccole cadono e si sbriciolano, poi ne arriva un'altra. |
+| 🐟 **Stagno** | Tocca per dare da mangiare alle carpe, tieni premuto per farti seguire. Mangiando crescono e ne arrivano di nuove (salvate). C'è anche la notte con le lucciole. |
+| 🧱 **Torre** | Livelli dispari: impila i blocchi fino alla bandiera. Livelli pari: lancia la pallina in tre canestri a distanze diverse, sempre più lontani. "Senza fine" è solo torre, con record salvato. |
 
 Tutti i suoni sono sintetizzati con Web Audio (nessun file audio); sui telefoni Android c'è anche la vibrazione.
 Suono e vibrazione si possono disattivare dal menu.

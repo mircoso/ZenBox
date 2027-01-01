@@ -41,7 +41,7 @@ function replaceAll(text, pairs) {
   }
   return text;
 }
-const DESCRIPTION = 'Free and open source stress relief game: bubble wrap, zen garden, musical drops, test tubes, guided breathing and things to smash. Works offline too.';
+const DESCRIPTION = 'Free and open source stress relief game: bubble wrap, zen garden, musical drops, test tubes, mandala, soap cutting, koi pond, tower, guided breathing and things to smash. Works offline too.';
 const generated = {
   'en/index.html': replaceAll(html
     .replace(/ data-t>([^<]+)</g, (m, t) => ` data-t>${Zen.dict[t]}<`)
@@ -51,7 +51,7 @@ const generated = {
     .replace(/(href|src)="(css|js|icons|icon\.svg)/g, '$1="../$2'), [
     ['<html lang="it">', '<html lang="en">'],
     ['ZenBox - gioco anti-stress gratuito', 'ZenBox - free stress relief game'],
-    ['Sei modi per staccare la spina. Gratis, open source e anche offline.', 'Six ways to unwind. Free, open source, and offline too.'],
+    ['Dieci modi per staccare la spina. Gratis, open source e anche offline.', 'Ten ways to unwind. Free, open source, and offline too.'],
     ['rel="canonical" href="https://zenbox.mircoso.com/"', 'rel="canonical" href="https://zenbox.mircoso.com/en/"'],
     ['property="og:url" content="https://zenbox.mircoso.com/"', 'property="og:url" content="https://zenbox.mircoso.com/en/"'],
     ['"url":"https://zenbox.mircoso.com/"', '"url":"https://zenbox.mircoso.com/en/"'],

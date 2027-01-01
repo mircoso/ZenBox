@@ -5,7 +5,7 @@
 // In the store apps the language follows the device. tools/build-web.js fails if a text is missing here.
 Zen.dict = {
   // menu
-  'Sei modi per staccare la spina': 'Six ways to unwind',
+  'Dieci modi per staccare la spina': 'Ten ways to unwind',
   'Modalità di gioco': 'Game modes',
   'Torna al menu': 'Back to the menu',
   '🔒 Privacy': '🔒 Privacy',
@@ -100,7 +100,47 @@ Zen.dict = {
   'Ancora {n} colpi': '{n} more hits',
   'Si sta riparando!': 'It’s repairing itself!',
   'Come nuovo!': 'Good as new!',
-  '{n} oggetti rotti': '{n} objects smashed'
+  '{n} oggetti rotti': '{n} objects smashed',
+  // mandala
+  'Mandala': 'Mandala',
+  'Disegna con il dito: ogni segno si ripete a specchio.': 'Draw with your finger: every stroke is mirrored all around.',
+  '🧽 Pulisci': '🧽 Clear',
+  '✳️ Petali': '✳️ Petals',
+  '🎨 Colori': '🎨 Colours',
+  '💾 Salva': '💾 Save',
+  '{n} petali': '{n} petals',
+  'Arcobaleno': 'Rainbow',
+  'Tramonto': 'Sunset',
+  'Oceano': 'Ocean',
+  'Oro': 'Gold',
+  'Prima disegna qualcosa': 'Draw something first',
+  // soap
+  'Taglia il sapone': 'Soap cutting',
+  'Passa il dito e affetta la saponetta: le fette si sbriciolano.': 'Swipe to slice the bar: the slices crumble.',
+  '🧼 Nuovo sapone': '🧼 New soap',
+  'Taglia con il dito': 'Swipe to cut',
+  'Fette: {n}': 'Slices: {n}',
+  // pond
+  'Stagno': 'Koi pond',
+  'Dai da mangiare ai pesci: ti seguono e crescono.': 'Feed the fish: they follow you and grow.',
+  '🍚 Manciata': '🍚 Handful',
+  '🌙 Giorno e notte': '🌙 Day and night',
+  'Tocca per dare il cibo': 'Tap to feed them',
+  'È arrivato un pesce nuovo!': 'A new fish has arrived!',
+  '{n} pesci': '{n} fish',
+  // tower
+  'Torre': 'Tower',
+  'Impila i blocchi e lancia la pallina nei canestri, un livello dopo l’altro.': 'Stack the blocks and throw the ball into the baskets, level after level.',
+  '♾️ Senza fine / livelli': '♾️ Endless / levels',
+  'Tocca per appoggiare il blocco': 'Tap to place the block',
+  'Tocca per appoggiare il blocco: arriva alla bandiera': 'Tap to place the block: reach the flag',
+  'Trascina indietro e lascia per lanciare': 'Pull back and release to throw',
+  'Mancato! Tocca per riprovare': 'Missed! Tap to try again',
+  'Perfetto!': 'Perfect!',
+  'Canestro! Ora a {n} metri': 'In! Now at {n} metres',
+  'Altezza {n} · record {r}': 'Height {n} · best {r}',
+  'Livello {n} · {a}/{b}': 'Level {n} · {a}/{b}',
+  '{n} m': '{n} m'
 };
 
 Zen.lang = (location.protocol.startsWith('http') ? document.documentElement.lang : navigator.language || 'it')
