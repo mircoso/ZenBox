@@ -28,6 +28,11 @@
       <h1>ZenBox</h1>
       <p data-t>Sei modi per staccare la spina</p>
     </header>
+    <aside id="tip" class="tip" hidden>
+      <p data-t>Tieni ZenBox nella schermata Home: si apre come un’app, anche offline.</p>
+      <button id="tip-install" class="pill" data-t>⬇️ Installa</button>
+      <button id="tip-close" class="icon" aria-label="Chiudi">✕</button>
+    </aside>
     <section id="modes" class="grid" aria-label="Modalità di gioco"></section>
     <footer class="settings">
       <button id="toggle-sound" class="pill"></button>
@@ -60,6 +65,26 @@
     </p>
     <a class="pill" href="https://paypal.me/MircoSolato" target="_blank" rel="noopener" data-t>♥ Offrimi un caffè</a>
   </section>
+
+  <dialog id="install-help" class="help" aria-labelledby="install-title">
+    <h2 id="install-title" data-t>Installa ZenBox</h2>
+    <ol data-os="ios" hidden>
+      <li><span data-t>Tocca Condividi</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><br><small data-t>Se non lo vedi, tocca prima •••</small></li>
+      <li data-t>Scorri e scegli “Aggiungi alla schermata Home”</li>
+      <li data-t>Tocca “Aggiungi”</li>
+    </ol>
+    <ol data-os="android" hidden>
+      <li data-t>Apri il menu ⋮ del browser</li>
+      <li data-t>Scegli “Installa app” o “Aggiungi a schermata Home”</li>
+      <li data-t>Conferma</li>
+    </ol>
+    <ul data-os="pc" hidden>
+      <li data-t>Chrome o Edge: premi l’icona di installazione nella barra degli indirizzi</li>
+      <li data-t>Safari su Mac: File, poi “Aggiungi al Dock”</li>
+    </ul>
+    <p data-os="ios" hidden data-t>Hai aperto il gioco da un messaggio o da un social? Aprilo prima in Safari.</p>
+    <form method="dialog"><button class="pill" data-t>Ho capito</button></form>
+  </dialog>
 
   <section id="game" hidden>
     <div class="topbar">

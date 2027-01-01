@@ -135,6 +135,41 @@ a.pill { color: inherit; text-decoration: none; }
 .ad ins { display: block; min-height: 50px; }
 .ad:has(ins[data-ad-status="unfilled"]) { display: none; }
 
+/* Web version: install tip and steps */
+.tip {
+  flex: none;
+  width: 100%;
+  max-width: 760px;
+  margin: -8px 0 16px;
+  padding: 10px 10px 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+.tip p { flex: 1; margin: 0; font-size: .88rem; line-height: 1.35; }
+.tip .pill { background: var(--bg); white-space: nowrap; }
+.tip .icon { flex: none; width: 34px; height: 34px; font-size: .9rem; }
+.help {
+  width: min(400px, calc(100vw - 32px));
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--fg);
+  line-height: 1.45;
+}
+.help::backdrop { background: rgba(0, 0, 0, .45); }
+.help h2 { margin: 0 0 12px; font-size: 1.25rem; }
+.help ol, .help ul { margin: 0; padding-left: 22px; }
+.help li { margin: 8px 0; }
+.help small, .help p { color: var(--muted); font-size: .85rem; }
+.help svg { width: 1.3em; height: 1.3em; vertical-align: -.25em; }
+.help form { margin-top: 16px; text-align: center; }
+.help .pill { background: var(--bg); }
+
 /* Web version: about screen */
 .about {
   height: 100%;

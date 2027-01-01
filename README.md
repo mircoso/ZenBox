@@ -66,8 +66,8 @@ node tools/build-web.js
 Crea `dist/` con i soli file del gioco, senza il progetto Flutter. Per provarla: `node serve.js dist`
 (il server locale non applica `_headers`).
 
-Installazione: bottone "Installa" nel menu (Chrome, Edge, Android) oppure, su iPhone e iPad, Safari → Condividi →
-Aggiungi alla schermata Home.
+Installazione: bottone "Installa" nel menu. Chrome ed Edge aprono la loro finestra; dove non è possibile (iPhone, iPad, altri
+browser) il gioco mostra i passi da seguire. Sul telefono c'è anche un avviso in cima al menu, che si può chiudere.
 
 ### Pubblicazione su Cloudflare Pages
 
