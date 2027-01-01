@@ -1,6 +1,8 @@
 # ZenBox
 
-Un gioco anti-stress per browser (anche da telefono) con sei modalità:
+Un gioco anti-stress gratuito e open source per browser (anche da telefono) con sei modalità.
+
+**Gioca: <https://zenbox.mircoso.com/>** (si può installare come app e funziona offline)
 
 | Modalità | Come si gioca |
 |---|---|
@@ -32,6 +34,11 @@ css/style.css       stile (chiaro/scuro automatico)
 js/core.js          impostazioni, audio sintetizzato, vibrazione, utilità
 js/main.js          menu, game loop, canvas e input
 js/modes/*.js       una modalità per file
+js/pwa.js           solo web: funzionamento offline, bottone "Installa", link a piè di pagina
+sw.js               service worker (copia offline)
+manifest.webmanifest, icon.svg, icons/   dati e icone per l'installazione
+privacy/, 404.html, _headers, robots.txt pagine e intestazioni del sito
+tools/build-web.js  prepara dist/, la cartella pubblicata sul web
 serve.js            server statico per lo sviluppo
 lib/                app Flutter: WebView con il gioco + banner AdMob + consenso privacy
 android/, ios/      progetti nativi generati da Flutter
@@ -40,7 +47,34 @@ test/               test Flutter (controlla che tutti i file del gioco finiscano
 
 Ogni modalità si registra con `Zen.register({ id, name, emoji, color, desc, actions, start, resize, update, draw, down, move, up, stop, save })`:
 `save` (facoltativo) salva i progressi: viene chiamato uscendo dalla modalità e quando la scheda viene nascosta o chiusa.
-Per aggiungerne una nuova basta un nuovo file in `js/modes/` e un `<script>` in `index.html`.
+Per aggiungerne una nuova basta un nuovo file in `js/modes/`, un `<script>` in `index.html` e una voce in `ASSETS` di `sw.js`
+(se la dimentichi, `tools/build-web.js` si ferma e te lo segnala).
+
+## Versione web (PWA)
+
+```bash
+node tools/build-web.js
+```
+
+Crea `dist/` con i soli file del gioco, senza il progetto Flutter. Per provarla: `node serve.js dist`
+(il server locale non applica `_headers`).
+
+Installazione: bottone "Installa" nel menu (Chrome, Edge, Android) oppure, su iPhone e iPad, Safari → Condividi →
+Aggiungi alla schermata Home.
+
+### Pubblicazione su Cloudflare Pages
+
+Da fare una volta sola nella dashboard di Cloudflare, creando un progetto **Pages** collegato al repository GitHub:
+
+| Impostazione | Valore |
+|---|---|
+| Ramo di produzione | `main` |
+| Comando di build | `node tools/build-web.js` |
+| Cartella di output | `dist` |
+| Dominio personalizzato | `zenbox.mircoso.com` |
+
+Il dominio è già su Cloudflare, quindi il record DNS e il certificato vengono creati da soli. Poi ogni push su `main`
+aggiorna il sito, e chi ha installato il gioco riceve la nuova versione alla prima apertura con la rete.
 
 ## App per Android e iOS
 
@@ -105,3 +139,18 @@ flutter build appbundle
 5. **App Store**: su un Mac `flutter build ipa`, poi carica con Xcode o Transporter. In App Store Connect compila
    le etichette privacy e il bundle id `com.mircoso.zenbox`.
 6. **app-ads.txt**: AdMob chiede di pubblicare `app-ads.txt` sul sito indicato nella scheda dello store.
+
+## Licenza e diritti
+
+Copyright © 2026-2027 [Mirco Solato](https://mircoso.com/).
+
+ZenBox è software libero con licenza **[GNU AGPL v3.0](LICENSE)** o successiva. Puoi usarlo, studiarlo, modificarlo e
+condividerlo, anche a scopo commerciale. Se distribuisci una versione modificata o la offri online devi mantenere le note
+di copyright e pubblicare i sorgenti con la stessa licenza. Il software è fornito senza garanzie.
+
+- **Nome e icona:** la licenza riguarda il codice e non concede diritti di marchio sul nome "ZenBox". Se pubblichi una versione
+  modificata, usa un nome e un'icona diversi, così non viene scambiata per quella ufficiale.
+- **App negli store:** le app ufficiali sono distribuite dal titolare del copyright con condizioni proprie, perché includono
+  componenti non liberi (Google AdMob).
+- **Contributi:** vedi [CONTRIBUTING.md](CONTRIBUTING.md). **Vulnerabilità:** vedi [SECURITY.md](SECURITY.md).
+- **Privacy:** <https://zenbox.mircoso.com/privacy/>

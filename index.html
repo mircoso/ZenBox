@@ -1,10 +1,21 @@
 <!doctype html>
+<!-- ZenBox - Copyright (C) 2026-2027 Mirco Solato - SPDX-License-Identifier: AGPL-3.0-or-later -->
 <html lang="it">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f4efe6">
-  <title>ZenBox</title>
+  <title>ZenBox - gioco anti-stress gratuito</title>
+  <meta name="description" content="Gioco anti-stress gratuito e open source: pluriball, giardino zen, gocce musicali, provette, respiro guidato e piatti da rompere. Funziona anche offline.">
+  <link rel="canonical" href="https://zenbox.mircoso.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ZenBox - gioco anti-stress gratuito">
+  <meta property="og:description" content="Sei modi per staccare la spina. Gratis, open source, senza pubblicità.">
+  <meta property="og:url" content="https://zenbox.mircoso.com/">
+  <meta property="og:image" content="https://zenbox.mircoso.com/icons/icon-512.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,7 +29,13 @@
       <button id="toggle-sound" class="pill"></button>
       <button id="toggle-haptics" class="pill"></button>
       <button id="privacy" class="pill" hidden>🔒 Privacy</button>
+      <button id="install" class="pill" hidden>⬇️ Installa</button>
     </footer>
+    <p id="web-footer" class="web-footer" hidden>
+      © 2026-2027 <a href="https://mircoso.com/">Mirco Solato</a> ·
+      <a href="https://github.com/mircoso/ZenBox">Codice sorgente</a> (<a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>) ·
+      <a href="privacy/">Privacy</a>
+    </p>
   </main>
 
   <section id="game" hidden>
@@ -39,5 +56,6 @@
   <script src="js/modes/breath.js"></script>
   <script src="js/modes/shatter.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/pwa.js"></script>
 </body>
 </html>

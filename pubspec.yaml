@@ -65,6 +65,9 @@ flutter:
   # recursive: a new subfolder of js/ must be added here too (test/assets_test.dart checks).
   assets:
     - index.html
+    - manifest.webmanifest
+    - icon.svg
+    - icons/
     - css/
     - js/
     - js/modes/

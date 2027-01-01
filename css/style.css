@@ -1,3 +1,4 @@
+/* ZenBox - Copyright (C) 2026-2027 Mirco Solato - SPDX-License-Identifier: AGPL-3.0-or-later */
 :root {
   --bg: #f4efe6;
   --fg: #2f2a24;
@@ -81,7 +82,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .card .name { font-weight: 650; font-size: 1.08rem; margin-top: 8px; }
 .card .desc { color: var(--muted); font-size: .86rem; line-height: 1.3; position: relative; }
 
-.settings { margin-top: 24px; display: flex; gap: 10px; }
+.settings { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
 .pill {
   border: 1px solid var(--line);
@@ -122,3 +123,9 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
   .card:hover, .card:active, .pill:active { transform: none; }
 }
 .actions .pill { pointer-events: auto; background: var(--bar); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+/* Web version: footer links and text pages (privacy, 404) */
+.web-footer { margin-top: 22px; color: var(--muted); font-size: .82rem; text-align: center; }
+.web-footer a, .page a { color: inherit; }
+body.page { height: auto; overflow: auto; user-select: text; -webkit-user-select: text; line-height: 1.55; }
+.page main { max-width: 680px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 16px 48px; }

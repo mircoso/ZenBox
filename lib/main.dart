@@ -1,3 +1,4 @@
+// ZenBox - Copyright (C) 2026-2027 Mirco Solato - SPDX-License-Identifier: AGPL-3.0-or-later
 // ZenBox app shell: the web game (index.html, css/, js/ at the repo root, bundled as
 // Flutter assets) runs in a WebView; a native AdMob banner sits below it.
 import 'dart:async';

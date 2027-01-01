@@ -1,3 +1,4 @@
+// ZenBox - Copyright (C) 2026-2027 Mirco Solato - SPDX-License-Identifier: AGPL-3.0-or-later
 'use strict';
 // Smash objects: tap a plate, a glass pane or a tile and watch it shatter into shards.
 (() => {

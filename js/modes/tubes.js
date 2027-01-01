@@ -1,3 +1,4 @@
+// ZenBox - Copyright (C) 2026-2027 Mirco Solato - SPDX-License-Identifier: AGPL-3.0-or-later
 'use strict';
 // Colour sorting: pour liquids between tubes until each tube holds one colour.
 (() => {

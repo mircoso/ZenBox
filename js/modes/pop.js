@@ -1,3 +1,4 @@
+// ZenBox - Copyright (C) 2026-2027 Mirco Solato - SPDX-License-Identifier: AGPL-3.0-or-later
 'use strict';
 // Endless bubble wrap. Golden bubbles pop their neighbours in a chain.
 (() => {
