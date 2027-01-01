@@ -119,6 +119,10 @@ a.pill { color: inherit; text-decoration: none; }
   padding: 10px 16px max(14px, env(safe-area-inset-bottom));
   pointer-events: none;
 }
+/* Paragraphs are justified, except in the menu cards: too narrow, the gaps between words get wide. */
+.about .license, .page p, .page li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+.about .license { text-align-last: center; }
+
 @media (prefers-reduced-motion: reduce) {
   .card, .pill { transition: none; }
   .card:hover, .card:active, .pill:active { transform: none; }
