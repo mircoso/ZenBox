@@ -12,7 +12,7 @@
   let CAP = 4, hidden = false, single = false;
   const PAL = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#c77dff', '#ff9f1c', '#2ec4b6', '#f78fb3'];
   let W = 0, H = 0, tubes = [], initial = [], history = [], sel = -1, level = 1, rects = [];
-  let winTimer = 0, introTimer = 0, confetti = [], shake = { i: -1, t: 0 };
+  let winTimer = 0, notice = { text: '', t: 0 }, confetti = [], shake = { i: -1, t: 0 };
   let cover = []; // for each tube, how many bottom layers the player has not seen yet
 
   const clone = (t) => t.map(x => x.slice());
@@ -75,9 +75,26 @@
     initial = clone(tubes);
     cover = tubes.map(t => hidden ? Math.max(0, t.length - 1) : 0);
     history = []; sel = -1; winTimer = 0;
-    introTimer = hidden || single ? 3.5 : 0;
+    notice = { text: hidden ? Zen.t('Strati coperti: si scoprono uno alla volta') : Zen.t('Attenzione: una sola provetta vuota'), t: hidden || single ? 3.5 : 0 };
     layout();
     Zen.hud(Zen.t('Livello {n}', { n: level }));
+  }
+
+  const ask = document.getElementById('tubes-restart');
+  ask.addEventListener('close', () => {
+    if (ask.returnValue !== 'first') return;
+    level = 1; Zen.store.set('tubes.level', level);
+    newPuzzle();
+  });
+
+  // First press: this level from the start. Pressed again with nothing to undo: offer to go back to level 1.
+  function restart() {
+    if (winTimer > 0) return;
+    if (!history.length && level > 1) { ask.returnValue = ''; ask.showModal(); return; }
+    notice = { text: history.length ? (level > 1 ? Zen.t('Livello da capo. Premi ancora per il livello 1') : Zen.t('Livello da capo')) : Zen.t('Sei già all’inizio'), t: 2.5 };
+    tubes = clone(initial); history = []; sel = -1;
+    Zen.tone(Zen.note(4), { dur: 0.25, vol: 0.1, slide: 0.5 });
+    Zen.vibrate(15);
   }
 
   function layout() {
@@ -157,10 +174,11 @@
     desc: Zen.t('Travasa i colori finché ogni provetta ne ha uno solo.'),
     actions: [
       { label: Zen.t('↶ Annulla'), run: () => { if (history.length && winTimer <= 0) { tubes = history.pop(); sel = -1; Zen.tone(300, { dur: 0.1, vol: 0.08 }); } } },
-      { label: Zen.t('⟲ Ricomincia'), run: () => { if (winTimer <= 0) { tubes = clone(initial); history = []; sel = -1; } } },
+      { label: Zen.t('⟲ Ricomincia'), run: restart },
       { label: Zen.t('🎲 Nuovo'), run: () => { if (winTimer <= 0) newPuzzle(); } } // during the win animation the next level is already coming
     ],
     start(w, h) { W = w; H = h; level = Zen.store.get('tubes.level', 1); confetti = []; newPuzzle(); },
+    stop() { if (ask.open) ask.close(''); },
     resize(w, h) { W = w; H = h; layout(); },
     down(x, y) {
       if (winTimer > 0) return;
@@ -181,7 +199,7 @@
     },
     update(dt) {
       if (shake.t > 0) shake.t -= dt;
-      if (introTimer > 0) introTimer -= dt;
+      if (notice.t > 0) notice.t -= dt;
       for (const c of confetti) { c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 700 * dt; c.vx *= 0.99; c.rot += dt * 8; c.life -= dt; }
       confetti = confetti.filter(c => c.life > 0);
       if (winTimer > 0) {
@@ -227,10 +245,10 @@
         ctx.moveTo(r.x - 4, r.y); ctx.lineTo(r.x + r.w + 4, r.y);
         ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke();
       });
-      if (introTimer > 0) {
-        // Special levels: a short note on the rule, which doesn't block the game.
-        const text = hidden ? Zen.t('Strati coperti: si scoprono uno alla volta') : Zen.t('Attenzione: una sola provetta vuota');
-        ctx.globalAlpha = Math.min(1, introTimer * 2);
+      if (notice.t > 0) {
+        // A short note (rule of a special level, restart), which doesn't block the game.
+        const text = notice.text;
+        ctx.globalAlpha = Math.min(1, notice.t * 2);
         ctx.font = '600 15px system-ui, sans-serif'; ctx.textAlign = 'center';
         const w = Math.min(W - 16, ctx.measureText(text).width + 32), y = H - Zen.inset.bottom - 30;
         ctx.fillStyle = 'rgba(58,50,92,0.92)';

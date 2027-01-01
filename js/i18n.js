@@ -70,6 +70,13 @@ Zen.dict = {
   'Tutti i 20 livelli!': 'All 20 levels!',
   'Strati coperti: si scoprono uno alla volta': 'Hidden layers: uncover them one by one',
   'Attenzione: una sola provetta vuota': 'Careful: only one empty tube',
+  'Livello da capo': 'Level restarted',
+  'Livello da capo. Premi ancora per il livello 1': 'Level restarted. Press again for level 1',
+  'Sei già all’inizio': 'You’re already at the start',
+  'Torni al livello 1?': 'Go back to level 1?',
+  'Perdi il livello a cui sei arrivato.': 'You’ll lose the level you’ve reached.',
+  'Resta qui': 'Stay here',
+  'Livello 1': 'Level 1',
   // breathing
   'Respiro': 'Breathing',
   'Tieni premuto mentre inspiri, lascia mentre espiri. Fai sbocciare fiori.': 'Hold while you inhale, release while you exhale. Make flowers bloom.',

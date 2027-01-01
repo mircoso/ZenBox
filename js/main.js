@@ -151,7 +151,7 @@
 
   document.getElementById('back').addEventListener('click', requestClose);
   window.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return; // an open dialog closes by itself
     if (current) requestClose();
     else if (!about.hidden) closeAbout();
   });
