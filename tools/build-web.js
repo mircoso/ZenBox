@@ -86,6 +86,8 @@ const ADS_CSP = "default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-e
 
 function transform(f, text) {
   if (f.endsWith('.html')) {
+    // Cloudflare and browsers keep .js and .css for hours: a new address for each version avoids mixing old and new files.
+    text = text.replace(/((?:src|href)="[./]*(?:css|js)\/[^"?]+\.(?:css|js))"/g, `$1?v=${version}"`);
     return adsOn
       ? text.replace(/[ \t]*<!--ads:off-->[\s\S]*?<!--\/ads:off-->\r?\n/g, '').replace(/[ \t]*<!--ads:on\r?\n([\s\S]*?)[ \t]*\/ads:on-->\r?\n/g, '$1')
       : text.replace(/[ \t]*<!--ads:on[\s\S]*?\/ads:on-->\r?\n/g, '').replace(/[ \t]*<!--\/?ads:off-->\r?\n/g, '');

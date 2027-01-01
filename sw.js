@@ -12,9 +12,10 @@ const ASSETS = [
   'js/modes/pop.js', 'js/modes/sand.js', 'js/modes/drops.js', 'js/modes/tubes.js', 'js/modes/breath.js', 'js/modes/shatter.js'
 ];
 
+// ?v= skips the older copies that Cloudflare keeps for hours.
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE)
-    .then((c) => c.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' }))))
+    .then((c) => c.addAll(ASSETS.map((a) => new Request(`${a}?v=${VERSION}`, { cache: 'reload' }))))
     .then(() => self.skipWaiting()));
 });
 
@@ -30,7 +31,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(fetch(req).catch(async () => {
     const cache = await caches.open(CACHE);
     return (await cache.match(req, { ignoreSearch: true }))
-      || (req.mode === 'navigate' && await cache.match('./'))
+      || (req.mode === 'navigate' && await cache.match('./', { ignoreSearch: true }))
       || Response.error();
   }));
 });
