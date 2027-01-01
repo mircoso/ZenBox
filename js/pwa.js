@@ -1,9 +1,10 @@
 // ZenBox - Copyright (C) 2026-2027 Mirco Solato - SPDX-License-Identifier: AGPL-3.0-or-later
 'use strict';
-// Web version only (the Flutter app loads the page from file:): offline support, install button, footer links.
+// Web version only (the Flutter app loads the page from file:): offline support, install button, donation and footer links.
 (() => {
   if (!location.protocol.startsWith('http')) return;
   document.getElementById('web-footer').hidden = false;
+  document.getElementById('donate').hidden = false; // not in the store apps: their rules restrict donation links
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service worker:', err));

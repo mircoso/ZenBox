@@ -34,7 +34,8 @@ css/style.css       stile (chiaro/scuro automatico)
 js/core.js          impostazioni, audio sintetizzato, vibrazione, utilità
 js/main.js          menu, game loop, canvas e input
 js/modes/*.js       una modalità per file
-js/pwa.js           solo web: funzionamento offline, bottone "Installa", link a piè di pagina
+js/pwa.js           solo web: funzionamento offline, bottoni "Installa" e donazione, link a piè di pagina
+js/ads.js           solo web: banner AdSense nel menu (spento finché AD_SLOT è vuoto)
 sw.js               service worker (copia offline)
 manifest.webmanifest, icon.svg, icons/   dati e icone per l'installazione
 privacy/, 404.html, _headers, robots.txt pagine e intestazioni del sito
@@ -75,6 +76,20 @@ Da fare una volta sola nella dashboard di Cloudflare, creando un progetto **Page
 
 Il dominio è già su Cloudflare, quindi il record DNS e il certificato vengono creati da soli. Poi ogni push su `main`
 aggiorna il sito, e chi ha installato il gioco riceve la nuova versione alla prima apertura con la rete.
+
+### Pubblicità sul web (AdSense)
+
+Il codice è pronto ma spento: finché `AD_SLOT` in [js/ads.js](js/ads.js) è vuoto, il sito non carica nulla da Google.
+Il banner sta solo nel menu, perché durante il gioco i tocchi continui causerebbero clic involontari. Per accenderlo, in quest'ordine:
+
+1. In AdSense (account `pub-5549664777890806`) aggiungi il sito `mircoso.com`: Google approva il dominio principale, non il sottodominio.
+2. Pubblica `https://mircoso.com/ads.txt` con la riga `google.com, pub-5549664777890806, DIRECT, f08c47fec0942fa0` e attendi l'approvazione.
+3. In **Privacy e messaggi** pubblica il messaggio GDPR per il sito. Va fatto prima di accendere gli annunci.
+4. Lascia spenti gli **annunci automatici** per `zenbox.mircoso.com`: potrebbero comparire sopra il gioco.
+5. Crea un'unità **display** e copia il suo numero in `AD_SLOT`, poi aggiorna la data nella pagina privacy e fai il push.
+
+Con `AD_SLOT` compilato, `tools/build-web.js` cambia da solo i testi della pagina privacy (blocchi `ads:on` e `ads:off`) e
+allenta la Content-Security-Policy, che AdSense richiede più permissiva.
 
 ## App per Android e iOS
 
