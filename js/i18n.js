@@ -47,6 +47,9 @@ Zen.dict = {
   '🎲 Nuovo': '🎲 New',
   'Livello {n}': 'Level {n}',
   'Livello {n} completato!': 'Level {n} complete!',
+  'Tutti i 20 livelli!': 'All 20 levels!',
+  'Strati coperti: si scoprono uno alla volta': 'Hidden layers: uncover them one by one',
+  'Attenzione: una sola provetta vuota': 'Careful: only one empty tube',
   // breathing
   'Respiro': 'Breathing',
   'Tieni premuto mentre inspiri, lascia mentre espiri. Fai sbocciare fiori.': 'Hold while you inhale, release while you exhale. Make flowers bloom.',
