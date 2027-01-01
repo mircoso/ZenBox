@@ -62,7 +62,7 @@
     initial = clone(tubes);
     history = []; sel = -1; winTimer = 0;
     layout();
-    Zen.hud(`Livello ${level}`);
+    Zen.hud(Zen.t('Livello {n}', { n: level }));
   }
 
   function layout() {
@@ -117,7 +117,7 @@
       for (let i = 0; i < 120; i++) {
         confetti.push({ x: W / 2, y: H / 2, vx: Zen.rand(-380, 380), vy: Zen.rand(-650, -150), life: Zen.rand(1.2, 2.2), c: PAL[i % PAL.length], rot: Zen.rand(0, 6) });
       }
-      Zen.hud(`Livello ${level} completato!`);
+      Zen.hud(Zen.t('Livello {n} completato!', { n: level }));
     }
   }
 
@@ -135,12 +135,12 @@
   }
 
   const mode = {
-    id: 'tubes', name: 'Provette', emoji: '🧪', color: '#ff9fb6',
-    desc: 'Travasa i colori finché ogni provetta ne ha uno solo.',
+    id: 'tubes', name: Zen.t('Provette'), emoji: '🧪', color: '#ff9fb6',
+    desc: Zen.t('Travasa i colori finché ogni provetta ne ha uno solo.'),
     actions: [
-      { label: '↶ Annulla', run: () => { if (history.length && winTimer <= 0) { tubes = history.pop(); sel = -1; Zen.tone(300, { dur: 0.1, vol: 0.08 }); } } },
-      { label: '⟲ Ricomincia', run: () => { if (winTimer <= 0) { tubes = clone(initial); history = []; sel = -1; } } },
-      { label: '🎲 Nuovo', run: () => { if (winTimer <= 0) newPuzzle(); } } // during the win animation the next level is already coming
+      { label: Zen.t('↶ Annulla'), run: () => { if (history.length && winTimer <= 0) { tubes = history.pop(); sel = -1; Zen.tone(300, { dur: 0.1, vol: 0.08 }); } } },
+      { label: Zen.t('⟲ Ricomincia'), run: () => { if (winTimer <= 0) { tubes = clone(initial); history = []; sel = -1; } } },
+      { label: Zen.t('🎲 Nuovo'), run: () => { if (winTimer <= 0) newPuzzle(); } } // during the win animation the next level is already coming
     ],
     start(w, h) { W = w; H = h; level = Zen.store.get('tubes.level', 1); confetti = []; newPuzzle(); },
     resize(w, h) { W = w; H = h; layout(); },

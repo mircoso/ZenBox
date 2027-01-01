@@ -45,7 +45,7 @@
         if (!n.popped && Math.hypot(n.x - b.x, n.y - b.y) < size * 1.5) queue.push({ b: n, chain: chain + 1, at: 0.06 });
       }
     }
-    Zen.hud(`${total} scoppiate`);
+    Zen.hud(Zen.t('{n} scoppiate', { n: total }));
     if (bubbles.every(x => x.popped)) {
       refill = 1.1;
       Zen.chord(5, { vol: 0.06 });
@@ -58,10 +58,10 @@
   }
 
   const mode = {
-    id: 'pop', name: 'Pluriball', emoji: '🔵', color: '#7fc8ff',
-    desc: 'Scoppia bolle all’infinito. Quelle dorate fanno reazione a catena.',
-    actions: [{ label: '✨ Nuovo foglio', run: () => build() }],
-    start(w, h) { W = w; H = h; total = 0; parts = []; queue = []; build(); Zen.hud('Tocca o trascina'); },
+    id: 'pop', name: Zen.t('Pluriball'), emoji: '🔵', color: '#7fc8ff',
+    desc: Zen.t('Scoppia bolle all’infinito. Quelle dorate fanno reazione a catena.'),
+    actions: [{ label: Zen.t('✨ Nuovo foglio'), run: () => build() }],
+    start(w, h) { W = w; H = h; total = 0; parts = []; queue = []; build(); Zen.hud(Zen.t('Tocca o trascina')); },
     resize(w, h) { W = w; H = h; build(true); },
     down(x, y, id) { pressed.add(id); const b = hit(x, y); if (b) pop(b, 0); },
     move(x, y, id) { if (!pressed.has(id)) return; const b = hit(x, y); if (b) pop(b, 0); },

@@ -78,12 +78,12 @@
   }
 
   const mode = {
-    id: 'sand', name: 'Giardino zen', emoji: '⛩️', color: '#e2c78d',
-    desc: 'Trascina per rastrellare la sabbia, tocca per posare un sasso.',
+    id: 'sand', name: Zen.t('Giardino zen'), emoji: '⛩️', color: '#e2c78d',
+    desc: Zen.t('Trascina per rastrellare la sabbia, tocca per posare un sasso.'),
     actions: [
-      { label: '🌊 Liscia la sabbia', run: () => { makeSand(); Zen.noise({ dur: 0.8, vol: 0.12, type: 'bandpass', freq: 600 }); } }
+      { label: Zen.t('🌊 Liscia la sabbia'), run: () => { makeSand(); Zen.noise({ dur: 0.8, vol: 0.12, type: 'bandpass', freq: 600 }); } }
     ],
-    start(w, h) { W = w; H = h; makeSand(); Zen.hud('Disegna con il dito'); },
+    start(w, h) { W = w; H = h; makeSand(); Zen.hud(Zen.t('Disegna con il dito')); },
     resize(w, h) { W = w; H = h; makeSand(true); },
     down(x, y, id) {
       rake = { id, x, y, moved: 0, t0: performance.now() };

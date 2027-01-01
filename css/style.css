@@ -133,6 +133,7 @@ a.pill { color: inherit; text-decoration: none; }
 
 /* Web version: footer links and text pages (privacy, 404) */
 .web-footer { margin-top: 22px; color: var(--muted); font-size: .82rem; text-align: center; }
+.langs { display: inline-block; margin-top: 10px; }
 .web-footer a, .page a { color: inherit; }
 body.page { height: auto; overflow: auto; user-select: text; -webkit-user-select: text; line-height: 1.55; }
 .page main { max-width: 680px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 16px 48px; }

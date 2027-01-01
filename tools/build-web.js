@@ -4,6 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const vm = require('vm');
 
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
@@ -17,13 +18,60 @@ const walk = (rel) => fs.statSync(path.join(root, rel)).isDirectory()
   ? fs.readdirSync(path.join(root, rel)).flatMap((name) => walk(`${rel}/${name}`))
   : [rel];
 const files = GAME.flatMap(walk).sort();
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8').replace(/\r\n/g, '\n');
+
+// English page and manifest: /en/, made from the Italian ones with the dictionary in js/i18n.js.
+const Zen = {};
+vm.runInNewContext(read('js/i18n.js'), { Zen, navigator: {}, location: { protocol: 'http:' }, document: { documentElement: { lang: 'en' }, querySelectorAll: () => [] } });
+const html = read('index.html');
+const used = [
+  ...files.filter((f) => f.endsWith('.js')).flatMap((f) => [...read(f).matchAll(/Zen\.t\('([^']+)'/g)].map((m) => m[1])),
+  ...[...html.matchAll(/ data-t>([^<]+)</g), ...html.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1])
+];
+const untranslated = [...new Set(used)].filter((t) => !Zen.dict[t]);
+const unused = Object.keys(Zen.dict).filter((t) => !used.includes(t));
+if (untranslated.length || unused.length) {
+  console.error('js/i18n.js is out of date.', { untranslated, unused });
+  process.exit(1);
+}
+function replaceAll(text, pairs) {
+  for (const [from, to] of pairs) {
+    if (!text.includes(from)) { console.error('Not found while writing /en/:', from); process.exit(1); }
+    text = text.split(from).join(to);
+  }
+  return text;
+}
+const DESCRIPTION = 'Free and open source stress relief game: bubble wrap, zen garden, musical drops, test tubes, guided breathing and things to smash. Works offline too.';
+const generated = {
+  'en/index.html': replaceAll(html
+    .replace(/ data-t>([^<]+)</g, (m, t) => ` data-t>${Zen.dict[t]}<`)
+    .replace(/aria-label="([^"]+)"/g, (m, t) => `aria-label="${Zen.dict[t]}"`)
+    .replace(/(name="description" content=")[^"]+/, (m, a) => a + DESCRIPTION)
+    .replace(/("description":")[^"]+/, (m, a) => a + DESCRIPTION)
+    .replace(/(href|src)="(css|js|icons|icon\.svg)/g, '$1="../$2'), [
+    ['<html lang="it">', '<html lang="en">'],
+    ['ZenBox - gioco anti-stress gratuito', 'ZenBox - free stress relief game'],
+    ['Sei modi per staccare la spina. Gratis, open source e anche offline.', 'Six ways to unwind. Free, open source, and offline too.'],
+    ['rel="canonical" href="https://zenbox.mircoso.com/"', 'rel="canonical" href="https://zenbox.mircoso.com/en/"'],
+    ['property="og:url" content="https://zenbox.mircoso.com/"', 'property="og:url" content="https://zenbox.mircoso.com/en/"'],
+    ['"url":"https://zenbox.mircoso.com/"', '"url":"https://zenbox.mircoso.com/en/"'],
+    ['"inLanguage":"it"', '"inLanguage":"en"'],
+    ['href="privacy/"', 'href="../privacy/#en"'],
+    ['<b lang="it">Italiano</b> · <a href="en/" lang="en" hreflang="en">English</a>', '<a href="../" lang="it" hreflang="it">Italiano</a> · <b lang="en">English</b>']
+  ]),
+  'en/manifest.webmanifest': JSON.stringify((() => {
+    const m = JSON.parse(read('manifest.webmanifest'));
+    return { ...m, id: '/en/', description: DESCRIPTION, lang: 'en', scope: '../', icons: m.icons.map((i) => ({ ...i, src: '../' + i.src })) };
+  })(), null, 2) + '\n'
+};
+const offline = [...files, ...Object.keys(generated)];
 
 // The offline list in sw.js must match the published files exactly.
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 const listed = [...sw.match(/const ASSETS = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)]
   .map((m) => m[1] === './' ? 'index.html' : m[1].endsWith('/') ? m[1] + 'index.html' : m[1]);
-const missing = files.filter((f) => !listed.includes(f));
-const stale = listed.filter((f) => !files.includes(f));
+const missing = offline.filter((f) => !listed.includes(f));
+const stale = listed.filter((f) => !offline.includes(f));
 if (missing.length || stale.length) {
   console.error('sw.js ASSETS is out of date.', { missing, stale });
   process.exit(1);
@@ -48,7 +96,7 @@ function transform(f, text) {
 }
 
 const hash = crypto.createHash('sha256');
-for (const f of [...files, 'sw.js']) hash.update(f).update(fs.readFileSync(path.join(root, f)));
+for (const f of [...files, 'sw.js', 'tools/build-web.js']) hash.update(f).update(fs.readFileSync(path.join(root, f)));
 const version = hash.digest('hex').slice(0, 12);
 
 fs.rmSync(dist, { recursive: true, force: true });
@@ -58,5 +106,9 @@ for (const f of [...files, ...SITE_ONLY]) {
   const text = transform(f, data.toString('utf8'));
   fs.writeFileSync(path.join(dist, f), text === null ? data : text);
 }
+for (const [f, text] of Object.entries(generated)) {
+  fs.mkdirSync(path.dirname(path.join(dist, f)), { recursive: true });
+  fs.writeFileSync(path.join(dist, f), transform(f, text) ?? text);
+}
 if (!fs.readFileSync(path.join(dist, 'sw.js'), 'utf8').includes(version)) { console.error('VERSION not found in sw.js'); process.exit(1); }
-console.log(`dist/ ready: ${files.length + SITE_ONLY.length} files, version ${version}, ads ${adsOn ? 'on' : 'off'}`);
+console.log(`dist/ ready: ${offline.length + SITE_ONLY.length} files, version ${version}, ads ${adsOn ? 'on' : 'off'}`);

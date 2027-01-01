@@ -8,10 +8,10 @@ Un gioco anti-stress gratuito e open source per browser (anche da telefono) con 
 |---|---|
 | 🔵 **Pluriball** | Tocca o trascina per scoppiare le bolle. Le bolle dorate scoppiano quelle vicine a catena. Il foglio si rigenera con nuovi colori. |
 | ⛩️ **Giardino zen** | Trascina per rastrellare la sabbia, tocca per posare un sasso con i cerchi attorno. "Liscia la sabbia" ricomincia. |
-| 💧 **Gocce musicali** | Tocca per far cadere gocce. Due gocce dello stesso colore si fondono in una più grande e suonano una nota (scala pentatonica). L'ultimo livello esplode in un accordo. |
+| 💧 **Gocce musicali** | Tocca per creare gocce, trascinale e lanciale. Due gocce dello stesso colore si fondono in una più grande e suonano una nota (scala pentatonica). Se le lanci troppo forte possono rompersi, e quelle grandi sono instabili: tremano e si spezzano, a meno di fonderle in tempo. L'ultimo livello esplode in un accordo. |
 | 🧪 **Provette** | Travasa i colori finché ogni provetta ne contiene uno solo. Annulla, ricomincia, livelli crescenti (salvati). |
 | 🌸 **Respiro** | Tieni premuto mentre inspiri (4s + 2s), lascia mentre espiri (6s). Ogni respiro fatto bene fa sbocciare un fiore (salvati). |
-| 🔨 **Rompi tutto** | Tocca piatti, vetri, piastrelle e gemme per mandarli in frantumi. |
+| 🔨 **Rompi tutto** | Tocca gli oggetti per mandarli in frantumi. Casse e rocce resistono a più colpi; ghiaccio e cristalli si riparano se smetti di colpirli. |
 
 Tutti i suoni sono sintetizzati con Web Audio (nessun file audio); sui telefoni Android c'è anche la vibrazione.
 Suono e vibrazione si possono disattivare dal menu.
@@ -32,6 +32,7 @@ Poi apri http://localhost:5173. Per provarlo sul telefono, apri `http://<ip-del-
 index.html          menu e schermata di gioco
 css/style.css       stile (chiaro/scuro automatico)
 js/core.js          impostazioni, audio sintetizzato, vibrazione, utilità
+js/i18n.js          testi in inglese (nel codice sono in italiano)
 js/main.js          menu, game loop, canvas e input
 js/modes/*.js       una modalità per file
 js/pwa.js           solo web: funzionamento offline, bottoni "Installa" e donazione, link a piè di pagina
@@ -52,6 +53,9 @@ Ogni modalità si registra con `Zen.register({ id, name, emoji, color, desc, act
 `save` (facoltativo) salva i progressi: viene chiamato uscendo dalla modalità e quando la scheda viene nascosta o chiusa.
 Per aggiungerne una nuova basta un nuovo file in `js/modes/`, un `<script>` in `index.html` e una voce in `ASSETS` di `sw.js`
 (se la dimentichi, `tools/build-web.js` si ferma e te lo segnala).
+
+**Lingue:** i testi si scrivono in italiano dentro `Zen.t('…')` e si traducono in `js/i18n.js`; se manca una traduzione la build si ferma.
+Sul web `/` è in italiano e `/en/`, generata dalla build, è in inglese. Le app seguono la lingua del telefono.
 
 ## Versione web (PWA)
 

@@ -8,6 +8,9 @@
   <title>ZenBox - gioco anti-stress gratuito</title>
   <meta name="description" content="Gioco anti-stress gratuito e open source: pluriball, giardino zen, gocce musicali, provette, respiro guidato e piatti da rompere. Funziona anche offline.">
   <link rel="canonical" href="https://zenbox.mircoso.com/">
+  <link rel="alternate" hreflang="it" href="https://zenbox.mircoso.com/">
+  <link rel="alternate" hreflang="en" href="https://zenbox.mircoso.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://zenbox.mircoso.com/en/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ZenBox - gioco anti-stress gratuito">
   <meta property="og:description" content="Sei modi per staccare la spina. Gratis, open source e anche offline.">
@@ -23,21 +26,22 @@
   <main id="menu">
     <header class="brand">
       <h1>ZenBox</h1>
-      <p>Sei modi per staccare la spina</p>
+      <p data-t>Sei modi per staccare la spina</p>
     </header>
     <section id="modes" class="grid" aria-label="Modalità di gioco"></section>
     <footer class="settings">
       <button id="toggle-sound" class="pill"></button>
       <button id="toggle-haptics" class="pill"></button>
-      <button id="privacy" class="pill" hidden>🔒 Privacy</button>
-      <button id="install" class="pill" hidden>⬇️ Installa</button>
-      <a id="donate" class="pill" href="https://paypal.me/MircoSolato" target="_blank" rel="noopener" hidden>♥ Offrimi un caffè</a>
+      <button id="privacy" class="pill" hidden data-t>🔒 Privacy</button>
+      <button id="install" class="pill" hidden data-t>⬇️ Installa</button>
+      <a id="donate" class="pill" href="https://paypal.me/MircoSolato" target="_blank" rel="noopener" hidden data-t>♥ Offrimi un caffè</a>
     </footer>
-    <div id="ad" class="ad" hidden><span>Pubblicità</span></div>
+    <div id="ad" class="ad" hidden><span data-t>Pubblicità</span></div>
     <p id="web-footer" class="web-footer" hidden>
       © 2026-2027 <a href="https://mircoso.com/">Mirco Solato</a> ·
-      <a href="https://github.com/mircoso/ZenBox">Codice sorgente</a> (<a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>) ·
-      <a href="privacy/">Privacy</a>
+      <a href="https://github.com/mircoso/ZenBox" data-t>Codice sorgente</a> (<a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0</a>) ·
+      <a href="privacy/" data-t>Privacy</a><br>
+      <span class="langs"><b lang="it">Italiano</b> · <a href="en/" lang="en" hreflang="en">English</a></span>
     </p>
   </main>
 
@@ -52,6 +56,7 @@
   </section>
 
   <script src="js/core.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/modes/pop.js"></script>
   <script src="js/modes/sand.js"></script>
   <script src="js/modes/drops.js"></script>

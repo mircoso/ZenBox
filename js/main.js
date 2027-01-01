@@ -27,8 +27,8 @@
   }
 
   function renderSettings() {
-    soundBtn.textContent = Zen.settings.sound ? '🔊 Suono attivo' : '🔇 Suono spento';
-    hapticsBtn.textContent = Zen.settings.haptics ? '📳 Vibrazione attiva' : '📴 Vibrazione spenta';
+    soundBtn.textContent = Zen.settings.sound ? Zen.t('🔊 Suono attivo') : Zen.t('🔇 Suono spento');
+    hapticsBtn.textContent = Zen.settings.haptics ? Zen.t('📳 Vibrazione attiva') : Zen.t('📴 Vibrazione spenta');
     soundBtn.setAttribute('aria-pressed', String(Zen.settings.sound));
     hapticsBtn.setAttribute('aria-pressed', String(Zen.settings.haptics));
   }

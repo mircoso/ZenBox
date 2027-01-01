@@ -1,0 +1,84 @@
+// ZenBox - Copyright (C) 2026-2027 Mirco Solato - SPDX-License-Identifier: AGPL-3.0-or-later
+'use strict';
+// Texts are written in Italian in the code; this dictionary holds the English ones.
+// On the web the page decides the language: / is Italian, /en/ (written by tools/build-web.js) is English.
+// In the store apps the language follows the device. tools/build-web.js fails if a text is missing here.
+Zen.dict = {
+  // menu
+  'Sei modi per staccare la spina': 'Six ways to unwind',
+  'Modalità di gioco': 'Game modes',
+  'Torna al menu': 'Back to the menu',
+  '🔒 Privacy': '🔒 Privacy',
+  '⬇️ Installa': '⬇️ Install',
+  '♥ Offrimi un caffè': '♥ Buy me a coffee',
+  'Pubblicità': 'Advertisement',
+  'Codice sorgente': 'Source code',
+  'Privacy': 'Privacy',
+  '🔊 Suono attivo': '🔊 Sound on',
+  '🔇 Suono spento': '🔇 Sound off',
+  '📳 Vibrazione attiva': '📳 Vibration on',
+  '📴 Vibrazione spenta': '📴 Vibration off',
+  // bubble wrap
+  'Pluriball': 'Bubble wrap',
+  'Scoppia bolle all’infinito. Quelle dorate fanno reazione a catena.': 'Pop endless bubbles. Golden ones set off a chain reaction.',
+  '✨ Nuovo foglio': '✨ New sheet',
+  'Tocca o trascina': 'Tap or drag',
+  '{n} scoppiate': '{n} popped',
+  // zen garden
+  'Giardino zen': 'Zen garden',
+  'Trascina per rastrellare la sabbia, tocca per posare un sasso.': 'Drag to rake the sand, tap to place a stone.',
+  '🌊 Liscia la sabbia': '🌊 Smooth the sand',
+  'Disegna con il dito': 'Draw with your finger',
+  // musical drops
+  'Gocce musicali': 'Musical drops',
+  'Lancia le gocce: quelle uguali si fondono, ma troppo forte si rompono.': 'Throw the drops: equal ones merge, but too hard and they break.',
+  '🧽 Svuota': '🧽 Clear',
+  'Tocca o lancia': 'Tap or throw',
+  '{n} fusioni': '{n} merged',
+  '{n} fusioni · {b} rotte': '{n} merged · {b} broken',
+  'Tocca per creare una goccia,': 'Tap to make a drop,',
+  'trascinala e lanciala contro le altre': 'then drag and throw it at the others',
+  // tubes
+  'Provette': 'Test tubes',
+  'Travasa i colori finché ogni provetta ne ha uno solo.': 'Pour the colours until each tube holds just one.',
+  '↶ Annulla': '↶ Undo',
+  '⟲ Ricomincia': '⟲ Restart',
+  '🎲 Nuovo': '🎲 New',
+  'Livello {n}': 'Level {n}',
+  'Livello {n} completato!': 'Level {n} complete!',
+  // breathing
+  'Respiro': 'Breathing',
+  'Tieni premuto mentre inspiri, lascia mentre espiri. Fai sbocciare fiori.': 'Hold while you inhale, release while you exhale. Make flowers bloom.',
+  'Inspira': 'Inhale',
+  'Trattieni': 'Hold',
+  'Espira': 'Exhale',
+  'Pausa': 'Pause',
+  'Preparati…': 'Get ready…',
+  'Respiri {n} · Fiori {f}': 'Breaths {n} · Flowers {f}',
+  'Fiori {f}': 'Flowers {f}',
+  'Tieni premuto quando inspiri, lascia quando espiri': 'Hold as you inhale, release as you exhale',
+  'Tieni premuto lo schermo': 'Keep holding the screen',
+  'Lascia andare': 'Let go',
+  '🌸 Un nuovo fiore è sbocciato': '🌸 A new flower has bloomed',
+  // smash
+  'Rompi tutto': 'Smash it',
+  'Alcuni oggetti resistono a più colpi, altri si riparano se ti fermi.': 'Some objects take several hits, others repair themselves if you stop.',
+  '🔄 Cambia oggetto': '🔄 Change object',
+  'Tocca l’oggetto': 'Tap the object',
+  'Ancora un colpo!': 'One more hit!',
+  'Ancora {n} colpi': '{n} more hits',
+  'Si sta riparando!': 'It’s repairing itself!',
+  'Come nuovo!': 'Good as new!',
+  '{n} oggetti rotti': '{n} objects smashed'
+};
+
+Zen.lang = (location.protocol.startsWith('http') ? document.documentElement.lang : navigator.language || 'it')
+  .toLowerCase().startsWith('it') ? 'it' : 'en';
+
+// Translates a text and fills in its {placeholders}.
+Zen.t = (text, vars = {}) => ((Zen.lang === 'en' && Zen.dict[text]) || text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+
+// Texts written in index.html: elements marked with data-t, and every aria-label.
+document.documentElement.lang = Zen.lang;
+for (const el of document.querySelectorAll('[data-t]')) el.textContent = Zen.t(el.textContent);
+for (const el of document.querySelectorAll('[aria-label]')) el.setAttribute('aria-label', Zen.t(el.getAttribute('aria-label')));

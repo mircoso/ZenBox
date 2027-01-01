@@ -6,9 +6,9 @@ const PREFIX = 'zenbox-';
 const CACHE = PREFIX + VERSION;
 // tools/build-web.js fails if a published file is missing here.
 const ASSETS = [
-  './', 'privacy/', 'css/style.css', 'manifest.webmanifest', 'icon.svg',
+  './', 'en/', 'en/manifest.webmanifest', 'privacy/', 'css/style.css', 'manifest.webmanifest', 'icon.svg',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
-  'js/core.js', 'js/main.js', 'js/pwa.js', 'js/ads.js',
+  'js/core.js', 'js/i18n.js', 'js/main.js', 'js/pwa.js', 'js/ads.js',
   'js/modes/pop.js', 'js/modes/sand.js', 'js/modes/drops.js', 'js/modes/tubes.js', 'js/modes/breath.js', 'js/modes/shatter.js'
 ];
 

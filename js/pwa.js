@@ -6,8 +6,9 @@
   document.getElementById('web-footer').hidden = false;
   document.getElementById('donate').hidden = false; // not in the store apps: their rules restrict donation links
 
+  const root = new URL('..', document.currentScript.src); // the site root, also from /en/
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service worker:', err));
+    navigator.serviceWorker.register(new URL('sw.js', root)).catch((err) => console.warn('Service worker:', err));
   }
 
   const btn = document.getElementById('install');

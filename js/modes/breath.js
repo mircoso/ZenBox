@@ -3,10 +3,10 @@
 // Guided breathing: hold while inhaling, release while exhaling. Good cycles grow flowers.
 (() => {
   const PHASES = [
-    { name: 'Inspira', dur: 4, from: 0, to: 1, press: true },
-    { name: 'Trattieni', dur: 2, from: 1, to: 1, press: true },
-    { name: 'Espira', dur: 6, from: 1, to: 0, press: false },
-    { name: 'Pausa', dur: 1.5, from: 0, to: 0, press: false }
+    { name: Zen.t('Inspira'), dur: 4, from: 0, to: 1, press: true },
+    { name: Zen.t('Trattieni'), dur: 2, from: 1, to: 1, press: true },
+    { name: Zen.t('Espira'), dur: 6, from: 1, to: 0, press: false },
+    { name: Zen.t('Pausa'), dur: 1.5, from: 0, to: 0, press: false }
   ];
   const GRACE = 0.5;
   let W = 0, H = 0, phase = -1, t = 0, pressing = new Set(), good = 0, counted = 0;
@@ -36,7 +36,7 @@
       Zen.chord(7, { vol: 0.06, dur: 2 });
       feedback = 1.5;
     }
-    Zen.hud(`Respiri ${cycles} · Fiori ${flowers.length}`);
+    Zen.hud(Zen.t('Respiri {n} · Fiori {f}', { n: cycles, f: flowers.length }));
   }
 
   function drawFlower(ctx, f) {
@@ -56,8 +56,8 @@
   }
 
   const mode = {
-    id: 'breath', name: 'Respiro', emoji: '🌸', color: '#8fe3c4',
-    desc: 'Tieni premuto mentre inspiri, lascia mentre espiri. Fai sbocciare fiori.',
+    id: 'breath', name: Zen.t('Respiro'), emoji: '🌸', color: '#8fe3c4',
+    desc: Zen.t('Tieni premuto mentre inspiri, lascia mentre espiri. Fai sbocciare fiori.'),
     actions: [],
     // Read-only snapshot, handy for debugging and automated tests.
     state() { return { phase: phase < 0 ? null : PHASES[phase].name, press: phase < 0 ? false : PHASES[phase].press, cycles, flowers: flowers.length }; },
@@ -65,7 +65,7 @@
       W = w; H = h; phase = -1; t = 0; cycles = 0; pressing.clear();
       flowers = Zen.store.get('breath.flowers', []).map(f => ({ ...f, x: f.x * W, y: f.y * H, t: 2 }));
       makeStars();
-      Zen.hud(`Fiori ${flowers.length}`);
+      Zen.hud(Zen.t('Fiori {f}', { f: flowers.length }));
     },
     resize(w, h) {
       flowers.forEach(f => { f.x = f.x / W * w; f.y = f.y / H * h; });
@@ -97,7 +97,7 @@
       }
       for (const f of flowers) drawFlower(ctx, f);
 
-      let v = 0, label = 'Preparati…', remain = Math.ceil(3 - t), ok = true;
+      let v = 0, label = Zen.t('Preparati…'), remain = Math.ceil(3 - t), ok = true;
       if (phase >= 0) {
         const p = PHASES[phase];
         v = p.from + (p.to - p.from) * ease(Math.min(1, t / p.dur));
@@ -125,9 +125,9 @@
 
       ctx.fillStyle = 'rgba(255,255,255,0.75)';
       ctx.font = '15px system-ui, sans-serif';
-      const hint = phase < 0 ? 'Tieni premuto quando inspiri, lascia quando espiri'
-        : PHASES[phase].press ? 'Tieni premuto lo schermo' : 'Lascia andare';
-      ctx.fillText(feedback > 0 ? '🌸 Un nuovo fiore è sbocciato' : hint, cx, cy + base + amp + 50);
+      const hint = phase < 0 ? Zen.t('Tieni premuto quando inspiri, lascia quando espiri')
+        : PHASES[phase].press ? Zen.t('Tieni premuto lo schermo') : Zen.t('Lascia andare');
+      ctx.fillText(feedback > 0 ? Zen.t('🌸 Un nuovo fiore è sbocciato') : hint, cx, cy + base + amp + 50);
     }
   };
   Zen.register(mode);
