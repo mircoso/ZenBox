@@ -87,6 +87,7 @@ const ADS_CSP = "default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-e
 function transform(f, text) {
   if (f.endsWith('.html')) {
     // Cloudflare and browsers keep .js and .css for hours: a new address for each version avoids mixing old and new files.
+    text = text.replace('<span id="version">dev<', `<span id="version">${appVersion} (${version.slice(0, 7)})<`);
     text = text.replace(/((?:src|href)="[./]*(?:css|js)\/[^"?]+\.(?:css|js))"/g, `$1?v=${version}"`);
     return adsOn
       ? text.replace(/[ \t]*<!--ads:off-->[\s\S]*?<!--\/ads:off-->\r?\n/g, '').replace(/[ \t]*<!--ads:on\r?\n([\s\S]*?)[ \t]*\/ads:on-->\r?\n/g, '$1')
@@ -100,6 +101,8 @@ function transform(f, text) {
 const hash = crypto.createHash('sha256');
 for (const f of [...files, 'sw.js', 'tools/build-web.js']) hash.update(f).update(fs.readFileSync(path.join(root, f)));
 const version = hash.digest('hex').slice(0, 12);
+
+const appVersion = read('pubspec.yaml').match(/^version: *([\d.]+)/m)[1];
 
 fs.rmSync(dist, { recursive: true, force: true });
 for (const f of [...files, ...SITE_ONLY]) {

@@ -14,6 +14,12 @@ Zen.dict = {
   'Pubblicità': 'Advertisement',
   'Codice sorgente': 'Source code',
   'Privacy': 'Privacy',
+  // about
+  'Informazioni': 'About',
+  'Versione': 'Version',
+  'Grazie a Mircoso Developer': 'Thanks to Mircoso Developer',
+  'Software libero con licenza GNU AGPL v3 o successiva, senza alcuna garanzia.': 'Free software under the GNU AGPL v3 or later, without any warranty.',
+  'Licenza': 'Licence',
   '🔊 Suono attivo': '🔊 Sound on',
   '🔇 Suono spento': '🔇 Sound off',
   '📳 Vibrazione attiva': '📳 Vibration on',

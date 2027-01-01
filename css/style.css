@@ -131,6 +131,28 @@ a.pill { color: inherit; text-decoration: none; }
 .ad ins { display: block; min-height: 50px; }
 .ad:has(ins[data-ad-status="unfilled"]) { display: none; }
 
+/* Web version: about screen */
+.about {
+  height: 100%;
+  overflow-y: auto;
+  padding: max(64px, env(safe-area-inset-top)) 24px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  line-height: 1.5;
+}
+.about > * { flex: none; }
+.about > img { margin-top: auto; border-radius: 27px; }
+.about > :last-child { margin-bottom: auto; }
+.about h2 { margin: 16px 0 0; font-size: 2rem; letter-spacing: -0.02em; }
+.about p { margin: 8px 0 0; max-width: 420px; color: var(--muted); }
+.about .thanks { margin-top: 22px; color: var(--fg); font-weight: 650; }
+.about .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 14px 0 18px; }
+.about .links a { padding: 8px 0; }
+.about a:not(.pill) { color: inherit; }
+.about > .icon { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 12px; }
+
 /* Web version: footer links and text pages (privacy, 404) */
 .web-footer { margin-top: 22px; color: var(--muted); font-size: .82rem; text-align: center; }
 .langs { display: inline-block; margin-top: 10px; }

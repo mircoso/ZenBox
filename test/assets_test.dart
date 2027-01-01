@@ -16,8 +16,8 @@ void main() {
 
     final html = File('index.html').readAsStringSync();
     final refs = RegExp(r'(?:src|href)="([^"]+)"').allMatches(html).map((m) => m.group(1)!)
-        // Links in the web-only footer (js/pwa.js): external sites and the privacy page.
-        .where((ref) => !ref.startsWith('https:') && !ref.endsWith('/'));
+        // Web-only links: external sites, the privacy page and the about screen (#about, same page).
+        .where((ref) => !ref.startsWith('https:') && !ref.startsWith('#') && !ref.endsWith('/'));
     expect(refs, isNotEmpty);
     for (final ref in refs) {
       expect(File(ref).existsSync(), isTrue, reason: '$ref is missing');

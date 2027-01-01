@@ -41,6 +41,27 @@
   privacyBtn.addEventListener('click', () => Zen.native('privacy'));
   Zen.showPrivacyButton = (show) => { privacyBtn.hidden = !show; };
 
+  // About screen (web version): its address is #about, so the browser's back button and shared links work.
+  const about = document.getElementById('about');
+  function showAbout() {
+    const on = location.hash === '#about' && !current;
+    if (on === !about.hidden) return;
+    about.hidden = !on;
+    if (!current) menu.hidden = on;
+    if (on) document.getElementById('about-back').focus({ preventScroll: true });
+  }
+  document.getElementById('about-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    history.pushState({ about: true }, '', '#about');
+    showAbout();
+  });
+  function closeAbout() {
+    if (history.state && history.state.about) { history.back(); return; } // popstate below shows the menu
+    history.replaceState(null, '', location.pathname + location.search);
+    showAbout();
+  }
+  document.getElementById('about-back').addEventListener('click', closeAbout);
+
   function resize() {
     const r = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -95,7 +116,8 @@
     if (history.state && history.state.zen) history.back(); // popstate below closes the game
     else close();
   }
-  window.addEventListener('popstate', () => { if (current) close(); });
+  window.addEventListener('popstate', () => { if (current) close(); showAbout(); });
+  showAbout();
 
   function loop(t) {
     const dt = Math.min(0.05, (t - last) / 1000);
@@ -128,7 +150,11 @@
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   document.getElementById('back').addEventListener('click', requestClose);
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && current) requestClose(); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (current) requestClose();
+    else if (!about.hidden) closeAbout();
+  });
   // Save progress when the tab is hidden or closed, not only when going back to the menu.
   const save = () => { if (current && current.save) current.save(); };
   window.addEventListener('pagehide', save);
